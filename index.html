@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Copa 2026 | 48 Seleções + Quiz (30 perguntas)</title>
+    <style>
+        :root {
+            --verde: #009739;
+            --amarelo: #fedd00;
+            --azul: #012169;
+            --bg: #00BFFF;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            margin: 0; 
+            overflow-x: hidden; 
+            font-size: 1rem;
+            background-color: var(--bg);
+        }
+
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://i.postimg.cc/0rRYR2B9/1781098837874.png') no-repeat center center;
+            background-size: contain;
+            background-color: #000;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-end;
+            align-items: flex-end;
+            z-index: 5000; 
+            transition: opacity 0.8s;
+            opacity: 1;
+            padding-bottom: 10px;
+            padding-right: 10px;
+            box-sizing: border-box;
+        }
+        
+        .btn-entrar { 
+            background: linear-gradient(135deg, var(--amarelo), #ffed4e);
+            color: var(--azul); 
+            border: none; 
+            padding: 18px 42px; 
+            font-size: 1.5rem; 
+            font-weight: 900; 
+            border-radius: 60px; 
+            cursor: pointer; 
+            box-shadow: 0 6px 0 #b39b00;
+            transition: 0.2s;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        
+        .btn-entrar:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #b39b00; }
+        .btn-entrar:active { transform: translateY(4px); box-shadow: 0 2px 0 #b39b00; }
+
+        #dashboard { opacity: 0; transition: opacity 0.5s; }
+        
+        header { background: var(--verde); color: var(--amarelo); text-align: center; padding: 20px; font-weight: 900; font-size: 1.5rem; border-bottom: 5px solid var(--amarelo); }
+        
+        .countdown-container {
+            background: linear-gradient(135deg, var(--azul), var(--verde));
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            border-bottom: 3px solid var(--amarelo);
+        }
+        .countdown-timer { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .countdown-box { background: rgba(0,0,0,0.3); backdrop-filter: blur(5px); padding: 10px 15px; border-radius: 12px; min-width: 80px; text-align: center; }
+        .countdown-number { font-size: 2rem; font-weight: bold; font-family: monospace; }
+        .countdown-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        
+        nav { display: flex; background: white; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        nav button { 
+            padding: 15px 12px; 
+            border: none; 
+            background: none; 
+            font-weight: bold; 
+            color: var(--verde); 
+            font-size: 0.85rem; 
+            cursor: pointer; 
+            transition: 0.3s;
+            min-width: 70px;
+        }
+        nav button.active { border-bottom: 4px solid var(--azul); color: var(--azul); background: rgba(1,33,105,0.05); }
+
+        .container { padding: 20px; max-width: 1000px; margin: auto; }
+        .content-section { display: none; flex-direction: column; align-items: center; width: 100%; }
+
+        .grid-48 { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; width: 100%; }
+        .selecao-item { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 15px 8px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .selecao-item:hover { border-color: var(--verde); transform: scale(1.02); background: #f0f8ff; }
+        .flag { font-size: 3.2rem; display: block; }
+        .nome-s { font-size: 0.85rem; font-weight: bold; color: var(--azul); margin-top: 5px; }
+
+        .modal, .modal-foto {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 7000;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .modal-content, .modal-foto-content {
+            max-width: 90%;
+            max-height: 90%;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: default;
+            overflow-y: auto;
+        }
+        .modal-foto-content img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 10px;
+        }
+        .modal-foto-content h3, .modal-content h2 {
+            margin: 15px 0 0;
+            color: var(--azul);
+        }
+        .close, .close-foto {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .jogador-btn {
+            background: var(--verde);
+            color: white;
+            padding: 10px 22px;
+            margin: 6px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .jogador-btn:hover { 
+            background: var(--azul); 
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .barrinha { 
+            background: var(--verde); 
+            color: white; 
+            padding: 10px 20px; 
+            border-radius: 40px; 
+            margin-top: 20px; 
+            margin-bottom: 12px;
+            font-weight: bold; 
+            display: inline-block; 
+            font-size: 1rem;
+        }
+        .nomes { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            margin: 12px 0; 
+            align-items: center;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 20px;
+        }
+
+        .sede-card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; width: 100%; border-left: 8px solid var(--azul); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .sede-card h4 { margin: 0 0 15px; color: var(--azul); font-size: 1.4rem; }
+        
+        .art-tabs { display: flex; gap: 10px; margin-bottom: 20px; width: 100%; }
+        .art-tabs button { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--verde); background: white; font-size: 0.9rem; font-weight: bold; color: var(--verde); cursor: pointer; }
+        .art-tabs button.active { background: var(--verde); color: white; }
+        .tab-wrap { width: 100%; background: white; border-radius: 12px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--azul); color: white; padding: 15px; }
+        td { padding: 15px; border-bottom: 1px solid #eee; }
+
+        .quiz-container { 
+            background: white; 
+            border-radius: 30px; 
+            padding: 30px; 
+            width: 100%; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .quiz-header { text-align: center; margin-bottom: 20px; }
+        .quiz-header h2 { color: var(--azul); font-size: 1.8rem; margin: 0; }
+        .quiz-stats { 
+            display: flex; 
+            justify-content: space-between; 
+            background: linear-gradient(135deg, var(--azul), var(--verde));
+            padding: 15px 20px; 
+            border-radius: 60px; 
+            margin-bottom: 25px; 
+            font-size: 1rem;
+            color: white;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .quiz-question { 
+            font-size: 1.3rem; 
+            font-weight: bold; 
+            color: var(--azul); 
+            margin-bottom: 25px; 
+            text-align: center;
+            line-height: 1.4;
+        }
+        .quiz-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        .quiz-option { 
+            background: #f0f0f0; 
+            padding: 15px 20px; 
+            border-radius: 60px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            border: 2px solid transparent;
+            font-weight: 500; 
+            font-size: 1rem;
+            text-align: left;
+        }
+        .quiz-option:hover { background: var(--verde); color: white; transform: scale(1.01); }
+        .quiz-option.correct { background: #28a745; color: white; border-color: #1e7e34; }
+        .quiz-option.wrong { background: #dc3545; color: white; border-color: #bd2130; }
+        .quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+        
+        .quiz-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .quiz-skip, .quiz-help {
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .quiz-skip { background: #ffc107; color: #333; }
+        .quiz-skip:hover { background: #e0a800; transform: scale(1.02); }
+        .quiz-help { background: #17a2b8; color: white; }
+        .quiz-help:hover { background: #138496; transform: scale(1.02); }
+        .quiz-help.disabled, .quiz-skip.disabled { background: #6c757d; cursor: not-allowed; transform: none; opacity: 0.6; }
+        
+        .quiz-result { 
+            text-align: center; 
+            padding: 30px; 
+            background: linear-gradient(135deg, gold, #ffd700); 
+            border-radius: 25px; 
+            margin-top: 20px;
+        }
+        .quiz-result h2 { color: var(--azul); font-size: 2rem; margin: 10px 0; }
+        .reset-quiz { background: var(--verde); color: white; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; margin-top: 15px; font-size: 1rem; font-weight: bold; }
+        
+        .help-message {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 12px 18px;
+            margin: 15px 0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #155724;
+            text-align: center;
+        }
+        .warning-message {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #856404;
+            text-align: center;
+            animation: fadeOut 2s ease-in-out forwards;
+        }
+        .feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 10000;
+            text-align: center;
+            white-space: nowrap;
+            animation: fadeOutMsg 1s ease-in-out forwards;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        .feedback-message.correct { background: rgba(40,167,69,0.95); color: white; }
+        .feedback-message.wrong { background: rgba(220,53,69,0.95); color: white; }
+        
+        @keyframes fadeOutMsg {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); visibility: hidden; }
+        }
+        
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; display: none; }
+        }
+        
+        .gameover-message {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        iframe { width: 100%; height: 550px; border-radius: 15px; border: 3px solid var(--verde); }
+        .instrucao { background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-size: 0.85rem; color: #155724; }
+        
+        @media (max-width: 700px) { 
+            .btn-entrar { padding: 12px 28px; font-size: 1.2rem; } 
+            .flag { font-size: 2.5rem; } 
+            .nome-s { font-size: 0.7rem; } 
+            .grid-48 { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+            .jogador-btn { padding: 6px 14px; font-size: 0.85rem; }
+            .quiz-question { font-size: 1rem; }
+            .quiz-option { font-size: 0.85rem; padding: 10px 15px; }
+            .quiz-stats { font-size: 0.8rem; }
+            .feedback-message { font-size: 1.2rem; padding: 12px 25px; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <button class="btn-entrar" onclick="entrar()">⚽ CENTRAL DO TORCEDOR ⚽</button>
+</div>
+
+<div id="dashboard">
+    <header>🏆 COPA DO MUNDO 2026🏆</header>
+
+    <div class="countdown-container">
+        <div class="countdown-timer" id="countdown-timer">
+            <div class="countdown-box"><div class="countdown-number" id="dias">00</div><div class="countdown-label">DIAS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="horas">00</div><div class="countdown-label">HORAS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="minutos">00</div><div class="countdown-label">MINUTOS</div></div>
+            <div class="countdown-box"><div class="countdown-number" id="segundos">00</div><div class="countdown-label">SEGUNDOS</div></div>
+        </div>
+    </div>
+
+    <nav>
+        <button onclick="tab('t')" id="btn-t" class="active">📋 TABELA</button>
+        <button onclick="tab('j')" id="btn-j">⚽ JOGOS</button>
+        <button onclick="tab('e')" id="btn-e">👥 SELEÇÕES</button>
+        <button onclick="tab('s')" id="btn-s">🏟️ SEDES</button>
+        <button onclick="tab('a')" id="btn-a">🎯 ARTILHEIROS</button>
+        <button onclick="tab('c')" id="btn-c">🧠 QUIZ</button>
+    </nav>
+
+    <div class="container">
+        <section id="tab-t" class="content-section" style="display: flex;">
+            <iframe src="https://widget.api-futebol.com.br/render/widget_baa7a1a536867fd1"></iframe>
+        </section>
+        
+        <section id="tab-j" class="content-section">
+            <iframe src="https://widget.api-futebol.com.br/render/widget_fd6b0211aea84529"></iframe>
+        </section>
+
+        <section id="tab-e" class="content-section">
+            <div class="instrucao">
+                📌 CLIQUE NA BANDEIRA para ver o ELENCO completo de 26 jogadores.<br>
+            </div>
+            <div id="grid-48" class="grid-48"></div>
+        </section>
+
+        <section id="tab-s" class="content-section">
+            <div class="sede-card"><h4>🇺🇸 ESTADOS UNIDOS (11 Sedes)</h4><p>Nova York/NJ, Dallas, Kansas City, Houston, Atlanta, Los Angeles, Filadélfia, Seattle, São Francisco, Boston, Miami</p></div>
+            <div class="sede-card" style="border-left-color: var(--verde);"><h4>🇲🇽 MÉXICO (3 Sedes)</h4><p>Cidade do México, Monterrey, Guadalajara</p></div>
+            <div class="sede-card" style="border-left-color: #ff0000;"><h4>🇨🇦 CANADÁ (2 Sedes)</h4><p>Toronto, Vancouver</p></div>
+        </section>
+
+        <section id="tab-a" class="content-section">
+            <div class="art-tabs"><button id="bC" class="active" onclick="art('c')">🏆 Top 10 Histórico (Copas)</button><button id="bS" onclick="art('s')">🌍 Top 10 Seleções (Geral)</button></div>
+            <div class="tab-wrap"><table><thead><tr><th>Pos</th><th>Jogador</th><th>Gols</th></tr></thead><tbody id="lista-art"></tbody></table>
+        </div>
+        </section>
+
+        <section id="tab-c" class="content-section">
+            <div class="quiz-container" id="quiz-container"></div>
+        </section>
+    </div>
+</div>
+
+<div id="m-elenco" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="fecharElenco()">&times;</span>
+        <h2 id="m-titulo"></h2>
+        <div id="m-corpo"></div>
+    </div>
+</div>
+
+<div id="modal-foto" class="modal-foto" onclick="fecharFoto()">
+    <div class="modal-foto-content" onclick="event.stopPropagation()">
+        <span class="close-foto" onclick="fecharFoto()">&times;</span>
+        <img id="foto-jogador" src="" alt="Foto do jogador">
+        <h3 id="nome-jogador-foto"></h3>
+        <div class="instrucao" style="margin-top:15px;"> </div>
+    </div>
+</div>
+
+<script>
+    // ===================== MÚSICA DE FUNDO =====================
+    const musicaFundoUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3";
+    let audioFundo = new Audio(musicaFundoUrl);
+    audioFundo.loop = true;
+    audioFundo.volume = 0.4;
+    let musicaIniciada = false;
+
+    function iniciarMusica() {
+        if (!musicaIniciada) {
+            audioFundo.play().then(() => {
+                musicaIniciada = true;
+                console.log("🎵 Música de fundo iniciada!");
+            }).catch(e => {
+                console.log("Áudio bloqueado pelo navegador. Clique no botão para ativar.");
+            });
+        }
+    }
+
+    // ===================== FOTOS DOS JOGADORES =====================
+    const fotosJogadores = {
+        "Neymar": "https://conteudo.imguol.com.br/c/esporte/8f/2022/10/26/neymar-em-acao-com-a-camisa-da-selecao-do-brasil-1666821905607_v2_450x600.jpg",
+        "Vini Jr": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRE7BdbmWioOIn9jLuVNEVhBR7p205J5WHlIVViVonXEOMvP23CC0qy7YQ&s=10",
+        "Messi": "https://img.a.transfermarkt.technology/portrait/big/28003-1771694720.jpg?lm=1",
+        "Cristiano Ronaldo": "https://img.a.transfermarkt.technology/portrait/big/8198-1748102259.jpg?lm=1",
+        "Alisson": "https://conteudo.imguol.com.br/c/esporte/c4/2026/03/09/alisson-goleiro-do-liverpool-durante-partida-da-premier-league-contra-o-wolverhampton-1773096303857_v2_450x450.jpg",
+        "Ederson": "https://www.ogol.com.br/img/jogadores/new/68/85/136885_ederson_moraes_20250618210458.png",
+        "Weverton": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnJpfueFnYQFoGBWLSiSoNJNc9trxekF--SJDLl5yjXuWCrQQ6N6kbZZ8&s=10",
+        "Marquinhos": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCgYZqfsjxFJCzYLl7wqpCpD6cjqelJHGTXsy6wWJTfQ&s=10",
+        "Gabriel Magalhães": "https://cdn-img.staticzz.com/img/planteis/new/28/76/10842876_gabriel_magalhaes_20260119234650.jpg",
+        "Bremer":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1nwdVReleNMtw7-zmkgFtNgD4xViN2Qn3okrRPSA5_brnUQFJ335eTSKs&s=10",
+        "Léo Pereira": "https://images.flamengo.com.br/public/images/players/2/1770039090.png",
+        "Ibañez": "https://cdn-img.staticzz.com/img/planteis/new/04/96/8830496_roger_ibanez_20240529061550.jpg",
+        "Alex Sandro": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaEKWmptWfsmWXCBKUT3udQSw8gLjqnF8htdP-QmF-AA&s=10",
+        "Danilo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpXgqOz23upFr_Mm1GFyUwmudcc6KnuTMq7R2v3EpfVg&s",
+        "Wesley": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSr1YoQXZwPQUlh6cKmFYfpMG_GfWbLcwB2irE-v_1QBA&s=10",
+        "Bruno Guimarães": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYhnTo-pua5paI2b9tJxLhE9UNKQM1dGmcKrJZr_UkMA&s=10",
+        "Casemiro" : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkTv2jSR0TiDeTpvNfL27nQvX0ZLaly9omGVoZ8W_41oX9QQ7pEa6K64M&s=10",
+        "Lucas Paquetá": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSphVQ_PaAYrspvBNgDY3UMAFY6vN-BsEsQ5MCDifvoRQ&s=10",
+        "Danilo Santos": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSg74UYY6WI0EKgub2KfbzMNfUEkN_G56LpPpXmLE9VbxfaNXLoyz6gJfpU&s=10",
+        "Douglas Santos": "https://upload.wikimedia.org/wikipedia/commons/0/09/Douglas_dos_Santos_2024.jpg",
+        "Fabinho":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYUbGMdvHrLS7P7PNiS_38UD0s5gKSB9GTBw47ujTGqA&s=10",
+        "Raphinha": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiSGeVmxvuifD0cR9kn_HVbkvCRE8skFNKrFB21-IHFA&s=10",
+        "Endrick": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZrG14Lw3QShMXZ-Wn9kdool2h9CoEMvgI9EzQN55z09oakemWnOG0U3C6&s=10",
+        "Gabriel Martinelli": "https://cdn-img.staticzz.com/img/planteis/new/28/78/10842878_gabriel_martinelli_20260119233011.jpg",
+        "Matheus Cunha": "https://www.fifarosters.com/assets/players/fifa25/faces/240243.png",
+        "Igor Thiago": "https://www.ogol.com.br/img/jogadores/new/62/16/656216_igor_thiago_20251026001039.png",
+        "Luiz Henrique": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Luiz_Henrique_in_Zenit_2025.jpg/250px-Luiz_Henrique_in_Zenit_2025.jpg",
+        "Rayan": "https://www.ogol.com.br/img/jogadores/new/00/82/620082_rayan_20260207204616.png",
+        " Erling Haaland": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_V5eJyw8OAU41przBM3YGrf4gCf5wqbJohItDTZ9TsJkmgKMeX5TWBq4&s=10",
+        "Mbappé": "https://img.uefa.com/imgml/TP/players/1/2026/cutoff/250076574.webp",
+        "Guillermo Ochoa": "https://conteudo.imguol.com.br/c/esporte/7c/2022/11/20/ochoa-goleiro-da-selecao-do-mexico-durante-jogo-contra-o-brasil-em-2018-1668997224585_v2_1x1.jpg",
+        "Carlos Acevedo": "https://cdn.resfu.com/img_data/players/medium/361110.jpg?size=340x&lossy=1",
+        "Raúl Rangel": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVwwSOhjjIT2AtoqZ5Nch-2LpckcvCG8idVIJ9xd5VXQ&s=10",
+        "César Montes": "https://cdn-img.staticzz.com/img/planteis/934/7375934_.png",
+        "Edson Álvarez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDJKTmWH7YCAjDfw0aL0LDe8nX8iAaR41S0od7kfydQg&s=10",
+        "Johan Vásquez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf_BejfvB04yBkIJMTkxBwNNlnNaoyEyY3cWxiAAlzt5s4HmEyTmsAQg&s=10",
+        "Erik Lira": "https://upload.wikimedia.org/wikipedia/commons/5/54/Erik_Lira_2.png",
+        "Luis Romo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsMW_23za63rpBoJ0VG9i-_cVdgDNoRgd3PiBAQ-XcPw&s=10",
+        "Jorge Sánchez": "https://upload.wikimedia.org/wikipedia/commons/3/30/Jorge_S%C3%A1nchez.png",
+        "Israel Reyes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWNQYFEuKp2fcrJmIUupkYnWQyfF4S513zqEjjx4mSIHwJ6XU8cnGEaKQ&s=10",
+        "Jesús Gallardo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAayCxB_NoYYqY7sydF1Ead56JwaWsy41vnuGImrCNNg&s=10",
+        "Mateo Chávez": "https://b.fssta.com/uploads/application/soccer/headshots/122538.png",
+        "Álvaro Fidalgo": "https://www.footballdatabase.eu/images/photos/players/a_280/280635.jpg",
+        "Orbelín Pineda": "https://b.fssta.com/uploads/application/soccer/headshots/24726.png",
+        "Obed Vargas": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTRK9J_uPd9xDHe0JTr6gfJUEogyjuJt2slaZdrj66WQ&s=10",
+        "Gilberto Mora": "https://www.ogol.com.br/img/jogadores/new/94/03/1319403_gilberto_mora_20250801122916.png",
+        "César Huerta": "https://img.a.transfermarkt.technology/portrait/big/540315-1696342414.jpeg?lm=1",
+        "Luis Chávez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSem6r1IShTsQIvVSylNd8b5N4pmk5HKba2_vxr0sR6Gg&s=10",
+        "Roberto Alvarado": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyimenMMSrwOuHqakYFh2J0yxdRtwrIdB6MBCRGRz8TaSw7gxw6SHoVUbo&s=10",
+        "Brian Gutiérrez": "https://b.fssta.com/uploads/application/soccer/headshots/74202.vresize.350.350.medium.1.png",
+        "Raúl Jiménez": "https://static.wikia.nocookie.net/liga-mx/images/7/79/RJimenez.jpg/revision/latest/thumbnail/width/360/height/360?cb=20180815214229&path-prefix=es",
+        "Alexis Vega": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS40RF0t-A34GxHk0-MmC7X6hAirrO3icSzbTgf56I4vQ&s=10",
+        "Santiago Giménez": "https://cdn-img.staticzz.com/img/planteis/new/54/79/11105479_santiago_gimenez_20260123051159.jpg",
+        "Armando González": "https://i.ytimg.com/vi/XLBJ9XMVEUY/frame0.jpg",
+        "Julián Quiñones": "https://b.fssta.com/uploads/application/soccer/headshots/44757.vresize.350.350.medium.1.png",
+        "Guillermo Martínez": "https://static.wikia.nocookie.net/liga-mx/images/e/ee/GuilleMtz.jpg/revision/latest?cb=20170120045741&path-prefix=es",
+         "Ronwen Williams": "https://media.gettyimages.com/id/2280236895/pt/foto/pachuca-mexico-ronwen-williams-of-south-africa-poses-for-a-portrait-during-the-official-fifa.webp?s=2048x2048&w=gi&k=20&c=X0BBiI7UhE_boHehNlygiO91KTixri6dxTfU2LdYp7s=",
+"Ricardo Goss": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS78yAjz03B8z0H9vhHnGbvq9p1BLUk_Tr7tLhaCsoGLjHMg4p4pptmLoZ&s=10",
+"Sipho Chaine": "https://www.footballdatabase.eu/images/photos/players/a_311/311965.jpg",
+"Olwethu Makhanya": "https://www.ogol.com.br/img/jogadores/new/62/29/1026229_olwethu_makhanya_20260222200318.png",
+"Nkosinathi Sibisi": "https://www.besoccer.com/player/nkosinathi-sibisi-346788",
+"Khulumani Ndamane": "https://www.ogol.com.br/jogador/kulumani-ndamane/1936244",
+"Khuliso Mudau": "https://www.sportingnews.com/br/futebol/noticias/khuliso-mudau-idade-e-onde-joga-jogador-africa-do-sul/219c897e30befaec6b70cb7d",
+"Bradley Cross": "https://www.ogol.com.br/jogador/bradley-cross/662675?edicao_id=176026",
+"Aubrey Modiba": "https://www.ogol.com.br/jogador/aubrey-modiba/449353",
+"Thabang Matuludi": "https://www.transfermarkt.pt/thabang-matuludi/profil/spieler/1109254",
+"Mbekezeli Mbokazi": "https://onefootball.com/pt-br/noticias/chicago-fire-defender-mbekezeli-mbokazi-reaches-rare-mls-world-cup-milestone-42997387",
+"Samukele Kabini": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRybph0CO-1lyvD6lM5lVZ0OUKEpr8jVISJDg&s",
+"Teboho Mokoena": "https://sundownsfc.co.za/wp-content/uploads/2025/09/Mokoena-1.jpg",
+"Brooklyn Poggenpoel": "https://cdn.resfu.com/img_data/players/medium/760927.jpg?size=340x&lossy=1",
+"Lebohang Maboe": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqWg55Ner5WACOiszycLKlQMFchjtJEmg2YA&s",
+"Kamogelo Sebelebele": "https://img.a.transfermarkt.technology/portrait/big/994370-1715374126.jpg?lm=1",
+"Lyle Foster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwQWQxXSqXNDS_SlVdwP519lZCfCpvewR9Yw&s",
+"Oswin Appollis": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7xDTqj6CJXsqPmNhrOp9A1wlONs4uXlceYw&s",
+"Patrick Maswanganyi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQZLLPUAC2PYZwFtcB4DRldzFKgNlqdx3PbQ&s",
+"Brandon Peterson": "https://assets.goal.com/images/v3/bltae24214888455dcf/crop/MM5DCOBWGU5DCMBUHE5G433XMU5DCORQ/cropped-Brandon%20Petersen,%20Kaizer%20Chiefs.jpg?auto=webp&format=pjpg&width=3840&quality=60",
+"Thabiso Monyane": "https://img.a.transfermarkt.technology/portrait/big/579037-1715262304.png?lm=1",
+"Lukáš Horníček": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAx1n_EPKoWCfzwz4lAPcyXDmV9MB1ilxugQ&s",
+"Matěj Kovář": "https://b.fssta.com/uploads/application/soccer/headshots/74039.vresize.350.350.medium.1.png",
+"Jindřich Staněk": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh5O5JVuarMjfdQ-YugxW8sC1rfWZa3FMdWA&s",
+"Tomáš Holeš": "https://cdn-img.staticzz.com/img/planteis/new/34/27/11033427_tomas_holes_20240612225412.jpg",
+"Robin Hranáč": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSl34f12PpXW6o_b5_EeoTsyosIwTcOt2914Q&s",
+"Štěpán Chaloupek": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRus1-i8sg1MIhG33EO2Jz8XuHFuTZwuoo0Tg&s",
+"Ladislav Krejčí": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTktVUfOxvFwhxJJZXbfUma8xiCCssu_AsuwQ&s",
+"David Zima": "https://cdn-img.staticzz.com/img/planteis/new/34/26/11033426_david_zima_20240612225355.jpg",
+"Vladimír Coufal": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT49TJXXZ90HrXGwjIp_UajPz0gYfbRvaWA7g&s",
+"David Douděra": "https://www.ogol.com.br/img/jogadores/new/61/12/596112_david_doudera_20260111211403.png",
+"David Jurásek": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNzIiIAasUX97UWJErIeykOWXap0Jo0Ecqeg&s",
+"Jaroslav Zelený": "https://cdn-img.staticzz.com/img/planteis/new/19/75/16551975_jaroslav_zeleny_20260611151328.png",
+"Lukáš Červ": "https://b.fssta.com/uploads/application/soccer/headshots/77066.vresize.350.350.medium.2.png",
+"Vladimír Darida": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzWfiIJfkJuBnuOJiGRSfSpeUaAIkd4cdw9g&s",
+"Lukáš Provod": "https://img.a.transfermarkt.technology/portrait/big/292779-1697832390.png?lm=1",
+"Michal Sadílek": "https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/249525.png&w=350&h=254",
+"Hugo Sochůrek": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7PbVDFXmULpIww554Kk9zSthNc2aYNsAusQ&s",
+"Alexandr Sojka": "https://img.a.transfermarkt.technology/portrait/big/826103-1750680908.jpg?lm=1",
+"Tomáš Souček": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ3yJ1VU4tzg-o60qizB9iF6catcC6f6IXTQ&s",
+"Pavel Šulc": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzl-_zrFzaD0Bh49PJlKo4jYd4tGV6F4_Bkw&s",
+"Denis Višinský": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH19d37I357OYgxqBJbmoQy1tCr5enDeG2xA&s",
+"Adam Hložek": "https://cdn-img.staticzz.com/img/planteis/new/92/06/6959206_adam_hlozek_20250216212141.jpg",
+"Tomáš Chorý": "https://cdn-img.staticzz.com/img/planteis/new/34/41/11033441_tomas_chory_20240612230430.jpg",
+"Mojmír Chytil": "https://cdn-img.staticzz.com/img/planteis/new/34/31/11033431_mojmir_chytil_20240612230358.jpg",
+"Patrik Schick": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQqKBBiPF6O5cA8WoP1boY1uGFHxuhfI1cL6w&s",
+"Jan Kuchta": "https://cdn-img.staticzz.com/img/planteis/new/36/34/11033634_jan_kuchta_20240612230341.jpg",
+"Kim Seunggyu": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkv_N7Qw5Lc3KzJeY7CenB7l9Gwrbso6XMJg&s",
+"Song Bumkeun": "https://media.gettyimages.com/id/2280522899/pt/foto/guadalajara-mexico-bum-keun-song-of-korea-republic-poses-for-a-portrait-during-the-official.jpg?s=612x612&w=gi&k=20&c=Hu8VkUlcxhX_bEzpDnb5ULI0fCLyYBh0Z8c92Y_16ew=",
+"Jo Hyeonwoo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV0X5HfVcWkEukzIiD1qoKb477GrcZwBbZ6g&s",
+"Kim Min-jae": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUrewV8SQSeE9cca2FE-uLfq_zX_J0f_MWbQ&s",
+"Park Jinseob": "https://cdn.resfu.com/img_data/players/medium/375175.jpg?size=340x&lossy=1",
+"Lee Hanbeom": "https://www.ogol.com.br/img/jogadores/new/23/01/762301_lee_han_beom_20241013111118.png",
+"Cho Yumin": "https://cdn-img.staticzz.com/img/planteis/526/7372526_.png",
+"Kim Moonhwan": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhFhbzhBtm6xkQx3kAUsDhh5aoilbMFvoJMg&s",
+"Kim Taehyeon": "https://img.a.transfermarkt.technology/portrait/big/508366-1585393160.JPG?lm=1",
+"Seol Youngwoo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQytxv0foih0CnA645LBixfJsHPChOdfml_w&s",
+"Jens Castrop": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7hALb6p81XPqvb4OciJfQ4kdAuS-r2WtuRQ&s",
+"Lee Kihyuk": "https://www.footballdatabase.eu/images/photos/players/2023/a_377/377193.jpg",
+"Lee Taeseok": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqHH8AST0jQWrB1xQuylb9mGxqA0uLEC_-NA&s",
+"Kim Jingyu": "https://img.a.transfermarkt.technology/portrait/big/365377-1582743285.jpg?lm=1",
+"Bae Junho": "https://www.ogol.com.br/img/jogadores/new/02/25/960225_bae_jun_ho_20240910101108.jpg",
+"Paik Seungho": "https://cdn-img.staticzz.com/img/planteis/532/7372532_.png",
+"Yang Hyunjun": "https://www.thecelticwiki.com/wp-content/uploads/2023/09/Hyunjun-Yang-2023-24.jpg",
+"Eom Jisung": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8XJvPkevn0bHgY34EJGEoAvGoLreunFLtUQ&s",
+"Lee Kang-in": "https://img.a.transfermarkt.technology/portrait/big/557149-1703978046.jpg?lm=1",
+"Lee Donggyeong": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTekcs7q3BVdDn_bVREtsNkFfRteKyngv3cLA&s",
+"Lee Jaesung": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzzT5nEOKN8Y0tIPvtqZT8GyCWJjh29rN7eg&s",
+"Hwang Inbeom": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQk0Lp80-S1KoA5BJGi1HxrUZaYSPXhQCpUEQ&s",
+"Hwang Heechan": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7-p5Gjbxae7dE0EIgo25fKusPMwsAf_zdmw&s",
+"Son Heung-min": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZQ_Y9bpYJt6i0EfjNn6e4VW4LJxc75PnqNA&s",
+"Oh Hyeongyu": "https://img.a.transfermarkt.technology/portrait/big/639246-1770374157.png?lm=1",
+"Cho Gue-sung": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBzQUeDksSjbVgEZNF6AsWXLimuA3qBP7gKA&s",
+"Dayne St. Clair": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkvBH1GuymtwBoJ1wguukD2e0lShxEGFP4Ag&s",
+"Maxime Crépeau": "https://media.gettyimages.com/id/2280768156/pt/foto/new-york-new-york-maxime-crepeau-of-canada-poses-for-a-portrait-during-the-official-fifa-world.jpg?s=612x612&w=gi&k=20&c=vLf0iAiE0zPoHLQyhdah9t_wrrVkebC2W81YEEL12Ns=",
+"Owen Goodman": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkNHepyNe46F26J4KuOUQ14nnl7zPABrNU0g&s",
+"Alistair Johnston": "https://cdn-img.staticzz.com/img/planteis/163/7374163_.png",
+"Derek Cornelius": "https://cdn-img.staticzz.com/img/planteis/new/13/49/11621349_derek_cornelius_20240812002757.png",
+"Joel Waterman": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe70E2Ju9qlHvAylcJuP-Lp-4hZMRVEbJjFw&s",
+"Luc de Fougerolles": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpCeqsRGF3xw7DOv0XsRghY6ADLsK45uaJ2A&s",
+"Moise Bombito": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9CoXVvNXndwgN0xcdu7VH-ZHfGUIVoks_RA&s",
+"Alfie Jones": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRd7PiylXpEwmmlN_DM8dNnvEZi866D1pyQuw&s",
+"Richie Laryea": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqzQOoxeNUI8x2Vun_LKBzNEISgD-E0Ef7pg&s",
+"Kiko Sigur": "https://www.ogol.com.br/img/jogadores/new/62/76/1186276_niko_sigur_20260604225416.jpg",
+"Alphonso Davies": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQxluRB75ppVdRzi8dR-wSlczZQQC7niOTkQ&s",
+"Stephen Eustáquio": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZtG0P8bwFRmwahTAZ4-sufTgpHTG7VhrR5g&s",
+"Ismael Koné": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUIqqrID9x-N6kaz6qZH2OP-Gt3zUoJ5FW0Q&s",
+"Tajon Buchanan": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoIriNMox5ZjCZXylLYsNA-P-hSKTqG8eX8w&s",
+"Mathieu Choinière": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScx3mbDuhizTYOHNCsQ6DwW6WlWFcJqpgQww&s",
+"Ali Ahmed": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJCK9rXZaNPLuyJ_mqMJFjuRKa3fmsh8PJw&s",
+"Nathan Saliba": "https://a.espncdn.com/i/headshots/soccer/players/full/311163.png",
+"Liam Millar": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBXZKQMxfjQ1nyBF3pP486ULh2f5tngEN-Bw&s",
+"Marcelo Flores": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_u1mhs1CUZbSjUqjgi6NfMoayPr46dhQ-8A&s",
+"Jacob Shaffelburg": "https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/286214.png&w=350&h=254",
+"Jonathan Osorio": "https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/184221.png&w=350&h=254",
+"Jonathan David": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7AHbJ8xbvPBUqEXSumOtlxjeu2-SiLv3Rnw&s",
+"Cyle Larin": "https://www.ogol.com.br/img/jogadores/new/51/82/395182_cyle_larin_20250710201829.jpg",
+"Tani Oluwaseyi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ7kQan1zWi4MK2eUmARw_cZBqblD9uNxATw&s",
+"Promise David": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtgc3griiYiYNMzIoq_GwcKbS-Zzf3kGXPEA&s",
+"Nikola Vasilj": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnY9U__SY-Ka99eLVGw5oVX6vGRUJCy1PVJQ&s",
+"Martin Zlomislic": "https://img.fminside.net/facesfm26/2000045461.png",
+"Osman Hadzikic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2y1YNnKpr35c_-fDmEAfszr1VYpQlMOkgRw&s",
+"Nihad Mujakic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3xPlvsB3YPUZtkXIj_YI4NzyFjoi04sQ5bw&s",
+"Nikola Katic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShHXrUxsrDkxqwjKQGUHJXkPrai3IJG6juVg&s",
+"Tarik Muharemovic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQk6qWQLpQv9-axWKuZTS4qWPiEi0q0lc3AzA&s",
+"Stjepan Radeljic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrY4U93jVxx_0G0nbZcVpGrKrWH_H-qhym_A&s",
+"Dennis Hadzikadunic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeU0fsBaMsIruohflkTBZPaiDhDpufn-_Y2w&s",
+"Nidal Celik": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhaWEvjIpf4144LVwRSiDyrmctu7x9LI-1OA&s",
+"Sead Kolasinac": "https://www.ogol.com.br/img/jogadores/new/72/72/237272_sead_kolasinac_20250815234459.jpg",
+"Amar Dedic": "https://www.ogol.com.br/img/jogadores/new/83/31/748331_amar_dedic_20250916194312.png",
+"Amir Hadziahmetovic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3WRGijZH45k4B4CHXHMeKeoBTrZiy23bMiA&s",
+"Ivan Sunjic": "https://img.a.transfermarkt.technology/portrait/big/226097-1758220655.jpg?lm=1",
+"Ivan Basic": "https://www.ogol.com.br/img/jogadores/new/10/31/821031_ivan_basic_20260601020536.jpg",
+"Dzenis Burnic": "https://assets.bundesliga.com/player/dfl-obj-0026q6-dfl-clu-00000t-dfl-sea-0001k9-circle.png",
+"Benjamin Tahirovic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEEIMWHNYsNCPMGTDmCoyLrT54fkD3i-rM0A&s",
+"Amar Memic": "https://img.a.transfermarkt.technology/portrait/big/638990-1703615342.png?lm=1",
+"Armin Gigovic": "https://www.ogol.com.br/img/jogadores/new/15/81/721581_armin_gigovic_20251014003316.jpg",
+"Kerim Alajbegovic": "https://cdn-img.staticzz.com/img/planteis/new/03/22/13880322_kerim_alajbegovic_20250208002731.jpg",
+"Esmir Bajraktarevic": "https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/325410.png&w=350&h=254",
+"Ermin Mahmic": "https://img.a.transfermarkt.technology/portrait/big/803049-1764432914.png?lm=1",
+"Ermedin Demirovic": "https://www.ogol.com.br/img/jogadores/new/90/25/489025_ermedin_demirovic_20260605170916.png",
+"Jovo Lukic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsDP776AhJ32zNARqsh-zxwvzZNgr_A9JDHQ&s",
+"Samed Bazdar": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmA-c4h9Ibv22BVzhryd1t8sUenaRaassTTA&s",
+"Haris Tabakovic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4ui9i0ovCvyxpAzwCi6bQaDWJZOtArL4TKA&s",
+"Edin Dzeko": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9rXqhG_n8fLfLlcfs62lr9JE-or2xg5IJ2g&s",
+"Mahmoud Abunada": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8HHFYPby6_e5_YodOA0p1clfSktka88vE7w&s",
+"Meshaal Barsham": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4Qkps6DnZeT_3YTtvnDtsQIaW8Pi89rvWTQ&s",
+"Salah Zakaria": "https://www.ogol.com.br/img/jogadores/77/1045777_ori__20230918162755_salah_zakaria.jpg",
+"Boualem Khoukhi": "https://img.a.transfermarkt.technology/portrait/big/222669-1725787279.jpg?lm=1",
+"Lucas Mendes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8xFL-CjZ5jMUo8qke83nyHd6Wv8VogeD6VA&s",
+"Issa Laye": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3w_MO1GHDGv3IJ5SAoy0LJDuZC78d51elHA&s",
+"Ayoub Al-Alawi": "https://cdn-img.staticzz.com/img/planteis/new/03/68/8890368_ayoub_al_oui__20240926141218.jpg",
+"Homam Al-Amin": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvFrDTmcwM4C0YFNHneT6ge4AbYNEAT0v62Q&s",
+"Pedro Miguel": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg8OFDXQGbO9tubXpt729eLtHbCjq1ilQirg&s",
+"Al-Hashmi Al-Hussain": "https://surprisesports.com/wp-content/uploads/2026/06/Al-Hashmi-Al-Hussains-Net-Worth-Details.jpg",
+"Sultan Al-Brake": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBz4u8IEIBHi-L28slpUxTDTG4YKpeiBO57A&s",
+"Assim Madibo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM9Jhj2sKgqT3XbXQ8ojfZpW7HMehsRJBk_A&s",
+"Abdulaziz Hatem": "https://cdn-img.staticzz.com/img/planteis/031/7372031_.png",
+"Ahmed Fathy": "https://www.ogol.com.br/img/jogadores/new/30/77/463077_ahmed_fathy_20250326133154.jpg",
+"Karim Boudiaf": "https://img.a.transfermarkt.technology/portrait/big/222385-1737911305.jpg?lm=1",
+"Jassem Gaber": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQy_pyibvdfxuqBMLAD0lmKYECMG59WvKn9Ng&s",
+"Mohamed Mannaj": "https://img.a.transfermarkt.technology/portrait/big/822935-1739291004.jpg?lm=1",
+"Ahmed Al-Ganehi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSccJi8yb5wrreVGLISODZp1Zkht2VUJn6vxQ&s",
+"Ahmed Alaa": "https://img.a.transfermarkt.technology/portrait/big/538952-1766300645.jpeg?lm=1",
+"Akram Afif": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIBbTmmhz3OMr-ZSrjn2BrtirmgSuhJGuBUA&s",
+"AlMoez Ali": "https://media.gettyimages.com/id/1441917163/pt/foto/doha-qatar-almoez-ali-of-qatar-poses-during-the-official-fifa-world-cup-qatar-2022-portrait.jpg?s=612x612&w=gi&k=20&c=hKlJ_uZjxnWzAJ-HbwknzVaom6X6pfLtQKNL4jGloko=",
+"Edmilson Junior": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCdZYo-d-boSaaQ1WtLcDdE4cQOOYBtS9ArQ&s",
+"Hasan Al-Haydos": "https://img.a.transfermarkt.technology/portrait/big/86286-1725787366.jpg?lm=1",
+"Mohammed Muntari": "",
+"Tahsin Mohammed": "",
+"Youssef Abdulrazzaq": "",
+"Marvin Keller": "",
+"Gregor Kobel": "",
+"Yvon Mvogo": "",
+"Manuel Akanji": "",
+"Aurèle Amenda": "",
+"Eray Cömert": "",
+"Nico Elvedi": "",
+"Luca Jaquez": "",
+"Miro Muheim": "",
+"Ricardo Rodríguez": "",
+"Silvan Widmer": "",
+"Michel Aebischer": "",
+"Christian Fassnacht": "",
+"Remo Freuler": "",
+"Ardon Jashari": "",
+"Johan Manzambi": "",
+"Fabian Rieder": "",
+"Djibril Sow": "",
+"Rubin Vargas": "",
+"Granit Xhaka": "",
+"Denis Zakaria": "",
+"Zeki Amdouni": "",
+"Breel Embolo": "",
+"Cedric Itten": "",
+"Dan Ndoye": "",
+"Noah Okafor": "",
+"Bounou": "",
+"El Kajoui": "",
+"Tagnaouti": "",
+"Belammari": "",
+"Marwane Saadane": "",
+"Riad": "",
+"Halhal": "",
+"Diop": "",
+"Mazraoui": "",
+"Salah-Eddine": "",
+"Hakimi": "",
+"El Ouahdi": "",
+"El Mourabet": "",
+"Bouaddi": "",
+"El Aynaoui": "",
+"Amrabat": "",
+"Ounahi": "",
+"El Khannouss": "",
+"Saibari": "",
+"Amine Sbai": "",
+"Talbi": "",
+"Rahimi": "",
+"El Kaabi": "",
+"Brahim Díaz": "",
+"Gessime": "",
+"Echghouyabe": "",
+"Johnny Placide": "",
+"Alexandre Pierre": "",
+"Josué Duverger": "",
+"Duke Lacroix": "",
+"Martin Experience": "",
+"Ricardo Ade": "",
+"Hannes Delcroix": "",
+"Keeto Thermoncy": "",
+"Carlens Arcus": "",
+"Wilguens Pauguain": "",
+"JK Duverne": "",
+"Garven-Michée Metusala": "",
+"Carl-Fred Sainthe": "",
+"Jean-Jacques Danley": "",
+"Jeanricner Bellegarde": "",
+"Pierre Woodenski": "",
+"Dominique Simon": "",
+"Louicius Deedson": "",
+"Ruben Providence": "",
+"Josué Casimir": "",
+"Derrick Etienne": "",
+"Wilson Isidor": "",
+"Duckens Nazon": "",
+"Frantzdy Pierrot": "",
+"Yassin Fortune": "",
+"Lenny Joseph": "",
+"Craig Gordon": "",
+"Angus Gunn": "",
+"Liam Kelly": "",
+"Grant Hanley": "",
+"Jack Hendry": "",
+"Dom Hyam": "",
+"Scott McKenna": "",
+"John Souttar": "",
+"Aaron Hickey": "",
+"Nathan Patterson": "",
+"Anthony Ralston": "",
+"Andy Robertson": "",
+"Kieran Tierney": "",
+"Ryan Christie": "",
+"Findlay Curtis": "",
+"Lewis Ferguson": "",
+"Ben Gannon-Doak": "",
+"Tyler Fletcher": "",
+"John McGinn": "",
+"Kenny McLean": "",
+"Scott McTominay": "",
+"Che Adams": "",
+"Lyndon Dykes": "",
+"George Hirst": "",
+"Lawrence Shankland": "",
+"Ross Stewart": "",
+"Chris Brady": "",
+"Matt Freese": "",
+"Matt Turner": "",
+"Auston Trusty": "",
+"Chris Richards": "",
+"Mark McKenzie": "",
+"Tim Ream": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3pX4Ys4VZuMU3RgvbRAMi4H-dunyhaQROrQ&s",
+"Miles Robinson": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRE7kw_Nfrelnb5XWf_BEmAmOV7NJbvTIwRJg&s",
+"Alex Freeman": "https://a.espncdn.com/i/headshots/soccer/players/full/248276.png",
+"Antonee Robinson": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPdf4GP5v7P7fsiVC446XoI65hFW37jLUgSg&s",
+"Max Arfsten": "https://cdn.sanity.io/images/oyf3dba6/production/7d251b1eaa205dd5fc342bcc0b8228f8c064c211-580x580.jpg",
+"Joe Scally": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJmhjEzX-dtqvZBVBTYtPj9dwjH4jTCVhbbQ&s",
+"Sergiño Dest": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeOsyu-Ei2W72yP6OZClnCPAXTzipybWtf5A&s",
+"Brenden Aaronson": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIDx_aNRh0w2NWYNnUTn1tkZzD8HNdMv67BQ&s",
+"Cristian Roldan": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_7fDByq4ZEx6qy8IZxdqYYgi0HaDRJn8XnA&s",
+"Gio Reyna": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEhKkZEanLX59mvToTSVyyiukPuCSRpFUcjA&s",
+"Malik Tillman": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7IRwUbUxG6OkCt7TmI_M3-I52gcn2vUrk-Q&s",
+"Sebastian Berhalter": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrqpXjAuEsnoBfJtRqLIAh4tnjGeSpZSZVYQ&s",
+"Tyler Adams": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSExcTfTRF8dYGBmpPlHwFHSa_v5qZ8yqO5VA&s",
+"Weston McKennie": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsIgFPy7uMrif70SOJAQLoHCuS5uxWhAYGgg&s",
+"Alex Zendejas": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWjhqfZooT0nrLS24ooe3kBeSc3agsv8B4FQ&s",
+"Christian Pulisic": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEB6zMFPKwhSOsKtojB0JHRXp6OT3-whsyXw&s",
+"Folarin Balogun": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWL2j3aa9bXQgida5hh6uHoqwwwYsWv7Tn5Q&s",
+"Haji Wright": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZKGSZlilZNXAhW_cvsq_y3H_tSUX7Bw3qlQ&s",
+"Ricardo Pepi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSANu9MrM27MFDAEk4e9LlC_yrgbE8vUGCbOA&s",
+"Tim Weah": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnLWZyigFAjQ1st2hliP6A2jhb01JeAEBh6g&s",
+"Orlando Gill": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkNLEFNBapDEgoAeg8HHPKnLp6FXDikZL-dQ&s",
+"Gatito Fernández": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSB60PO5KIjjQleHXOV0ZCQ11U_7weXlNiLLQ&s",
+"Gastón Olveira": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjZ0vWIaxnQ9ueb8ATdJ3zueJ5JvSFFa6B9g&s",
+"Fabián Balbuena": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTp_oZxMzZ2qgd0fZn7p98BXkC_z1RAjEbfOQ&s",
+"Omar Alderete": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMGOgk0fVkz43ixStyr-ZHqAoCgbBLGD6EqA&s",
+"Gustavo Gómez": "https://www.ogol.com.br/img/jogadores/new/53/35/175335_gustavo_gomez_20240426200622.png",
+"Alexandro Maidana": "https://img.a.transfermarkt.technology/portrait/big/1371519-1755109849.png?lm=1",
+"Junior Alonso": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiYNynCeQYKpzwtSSZJJOVteXVD6ivowpUcw&s",
+"Juan Cáceres": "https://img.a.transfermarkt.technology/portrait/big/756494-1740027162.png?lm=1",
+"José Canale": "https://img.a.transfermarkt.technology/portrait/big/402627-1721933937.png?lm=1",
+"Gustavo Velázquez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPj07YHSwgDVbZcvr5gYKYHFimQ0vm6CAlEQ&s",
+"Braian Ojeda": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkf4Z06cKJWzhGR7PBd1hqfWon_FEMTM6hiQ&s",
+"Damián Bobadilla": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJDlCxMUJKJ9Pu5eNp-3PF_65rBaITq12R3Q&s",
+"Andrés Cubas": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGbZrppxkCY0jzQCqetERGIV5aVqOFgFwKAQ&s",
+"Diego Gómez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMo_GbJE8ftaLYlFCbWR_CHpmc1gtmIFvmYw&s",
+"Alejandro Romero Gamarra": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQo-v1s3Ic2qPkHzW5a9MHMukkIo4In6_PlsA&s",
+"Mauricio": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_IgYUV8FfI53RrMEhFs5gq7PyCBeS-_1GBg&s",
+"Matías Galarza": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1Bs6VwtFz92M_NeIiFIPY5k9fA1CSy4YneA&s",
+"Gustavo Caballero": "https://image-service.onefootball.com/transform?w=280&h=210&dpr=2&image=https%3A%2F%2Fversuspy2.fra1.cdn.digitaloceanspaces.com%2Fversus%2Fwp-content%2Fuploads%2F2026%2F02%2F02182009%2FHALi5aaXYAAZ6Rp-e1770067238330.jpg",
+"Ramón Sosa": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV2uijTgxlbco5ewfsTTt3Em9WTogrq1TADA&s",
+"Miguel Almirón": "https://www.ogol.com.br/img/jogadores/new/97/39/309739_miguel_almiron_20260222193745.png",
+"Gabriel Ávalos": "https://cdn-img.staticzz.com/img/planteis/new/61/34/7616134_gabriel_avalos_20250713233253.png",
+"Isidro Pitta": "https://cdn-img.staticzz.com/img/planteis/new/76/44/7437644_isidro_pitta_20240917010515.jpg",
+"Álex Arce": "https://www.ogol.com.br/img/jogadores/new/25/82/572582_alex_arce_20250318234835.png",
+"Julio Enciso": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStYrdldycving3sXnYPG1eb2HkTCxR9udCaA&s",
+"Antonio Sanabria": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWiSW6gEjsfmkO1oSLsw1ap5eUNGKhrmeRvg&s",
+"Patrick Beach": "https://www.ogol.com.br/img/jogadores/new/54/88/955488_patrick_beach_20260608154857.png",
+"Paul Izzo": "https://www.ogol.com.br/img/jogadores/new/09/13/200913_paul_izzo_20241013144035.png",
+"Maty Ryan": "https://musashi.com/cdn/shop/files/0dd7732462aea9444f3a83b80a08af27.jpg?v=1755052954&width=1280",
+"Cameron Burgess": "https://www.ogol.com.br/img/jogadores/new/17/98/401798_cameron_burgess_20240816004542.png",
+"Alessandro Circati": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMJtsvoeL4F_72WyHY_Gd_JS3RQa7g2NXk0A&s",
+"Milos Degenek": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKFDCNqRXfrcIHL75g3OhaRj7nFS1W4Vu9qw&s",
+"Lucas Herrington": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUuPIDTwJXRgWivh0iW6fNw7zDPy-sZ9D9yA&s",
+"Harry Souttar": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTskydaZfrXLljJKB0v78buDTIhS5UDGJwLqg&s",
+"Aziz Behich": "https://cdn-img.staticzz.com/img/planteis/117/7364117_.png",
+"Jordan Bos": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCoJmvyW7L4UtLTQGz6euVpB7KII_dz2gJhA&s",
+"Jason Geria": "",
+"Jacob Italiano": "",
+"Kai Trewin": "",
+"Cameron Devlin": "",
+"Ajdin Hrustic": "",
+"Jackson Irvine": "",
+"Connor Metcalfe": "",
+"Paul Okon-Engstler": "",
+"Aiden O'Neill": "",
+"Nestory Irankunda": "",
+"Mathew Leckie": "",
+"Awer Mabil": "",
+"Mohamed Toure": "",
+"Nishan Velupillay": "",
+"Cristian Volpato": "",
+"Tete Yengi": "",
+"Altay Bayindir": "",
+"Mert Günok": "",
+"Ugurcan Cakir": "",
+"Abdulkerim Bardakci": "",
+"Caglar Soyuncu": "",
+"Merih Demiral": "",
+"Ozan Kabak": "",
+"Akaydin": "",
+"Eren Elmalı": "",
+"Ferdi Kadıoğlu": "",
+"Mert Müldür": "",
+"Zeki Celik": "",
+"Hakan Calhanoglu": "",
+"Ismail Yuksek": "",
+"Kaan Ayhan": "",
+"Orkun Kökçü": "",
+"Salih Ozcan": "",
+"Arda Güler": "",
+"Barış Alper Yılmaz": "",
+"Can Uzun": "",
+"Deniz Gül": "",
+"Irfan Can Kahveci": "",
+"Kenan Yildiz": "",
+"Kerem Akturkoglu": "",
+"Oguz Aydin": "",
+"Yunus Akgun": "",
+"Oliver Baumann": "",
+"Manuel Neuer": "",
+"Alexander Nubel": "",
+"Waldemar Anton": "",
+"Antonio Rudiger": "",
+"Nico Schlotterbeck": "",
+"Jonathan Tah": "",
+"Malick Thiaw": "",
+"Nathaniel Brown": "",
+"Joshua Kimmich": "",
+"David Raum": "",
+"Pascal Gross": "",
+"Felix Nmecha": "",
+"Aleksandar Pavlovic": "",
+"Angelo Stiller": "",
+"Nadiem Amiri": "",
+"Leon Goretzka": "",
+"Jamal Musiala": "",
+"Leroy Sané": "",
+"Florian Wirtz": "",
+"Maximilian Beier": "",
+"Kai Havertz": "",
+"Assan Ouédraogo": "",
+"Jamie Leweling": "",
+"Deniz Undav": "",
+"Nick Woltemade": "",
+"Tyrick Bodak": "",
+"Trevor Doornbusch": "",
+"Eloy Room": "",
+"Riechedly Bazoer": "",
+"Roshon Van Eijma": "",
+"Deveron Fonville": "",
+"Jurien Gaari": "",
+"Armando Obispo": "",
+"Joshua Brenet": "",
+"Sherel Floranus": "",
+"Shurandy Sambo": "",
+"Juninho Bacuna": "",
+"Leandro Bacuna": "",
+"Livano Comenencia": "",
+"Kevin Felida": "",
+"AR'Jany Martha": "",
+"Tyrese Noslin": "",
+"Godfried Roemeratoe": "",
+"Jeremy Antonisse": "",
+"Tahith Chong": "",
+"Kenji Gorré": "",
+"Sontje Hansen": "",
+"Gervane Kastaneer": "",
+"Brandley Kuwas": "",
+"Jurgen Locadia": "",
+"Jearl Margarith": "",
+"Yahia Fofana": "",
+"Mohamed Koné": "",
+"Alban Lafont": "",
+"Emmanuel Agbadou": "",
+"Ousmane Diomande": "",
+"Guéla Doué": "",
+"Odilon Kossounou": "",
+"Evan Ndicka": "",
+"Christopher Opéri": "",
+"Ghislain Konan": "",
+"Wilfried Singo": "",
+"Seko Fofana": "",
+"Parfait Guiagon": "",
+"Christ Inao Oulaï": "",
+"Franck Kessié": "",
+"Ibrahim Sangaré": "",
+"Jean Michaël Seri": "",
+"Simon Adingra": "",
+"Ange-Yoan Bonny": "",
+"Amad Diallo": "",
+"Oumar Diakité": "",
+"Yan Diomande": "",
+"Evann Guessand": "",
+"Nicolas Pépé": "",
+"Bazoumana Touré": "",
+"Elye Wahi": "",
+"Hernán Galíndez": "",
+"Moisés Ramírez": "",
+"Gonzalo Valle": "",
+"Willian Pacho": "",
+"Piero Hincapié": "",
+"Joel Ordóñez": "",
+"Jackson Porozo": "",
+"Félix Torres": "",
+"Pervis Estupiñán": "",
+"Yaimar Medina": "",
+"Ángelo Preciado": "",
+"Moisés Caicedo": "",
+"Jordy Alcívar": "",
+"Pedro Vite": "",
+"Denil Castillo": "",
+"Alan Franco": "",
+"Kendry Páez": "",
+"Nilson Angulo": "",
+"Alan Minda": "",
+"Gonzalo Plata": "",
+"John Yeboah": "",
+"Enner Valencia": "",
+"Jordy Caicedo": "",
+"Jeremy Arévalo": "",
+"Anthony Valencia": "",
+"Kevin Rodríguez": "",
+"Mark Flekken": "",
+"Robin Roefs": "",
+"Bart Verbruggen": "",
+"Nathan Aké": "",
+"Virgil van Dijk": "",
+"Jan Paul van Hecke": "",
+"Micky van de Ven": "",
+"Jorrel Hato": "",
+"Denzel Dumfries": "",
+"Jurriën Timber": "",
+"Ryan Gravenberch": "",
+"Frenkie de Jong": "",
+"Teun Koopmeiners": "",
+"Tijjani Reijnders": "",
+"Marten de Roon": "",
+"Guus Til": "",
+"Quinten Timber": "",
+"Mats Wieffer": "",
+"Memphis Depay": "",
+"Brian Brobbey": "",
+"Cody Gakpo": "",
+"Justin Kluivert": "",
+"Noa Lang": "",
+"Donyell Malen": "",
+"Crysencio Summerville": "",
+"Wout Weghorst": "",
+"Zion Suzuki": "",
+"Keisuke Osako": "",
+"Tomoki Hayakawa": "",
+"Hiroki Ito": "",
+"Junnosuke Suzuki": "",
+"Ayumu Seko": "",
+"Shogo Taniguchi": "",
+"Tsuyoshi Watanabe": "",
+"Ko Itakura": "",
+"Takehiro Tomiyasu": "",
+"Yukinari Sugawara": "",
+"Yuto Nagatomo": "",
+"Daichi Kamada": "",
+"Ao Tanaka": "",
+"Kaishu Sano": "",
+"Wataru Endo": "",
+"Keito Nakamura": "",
+"Daizen Maeda": "",
+"Ritsu Doan": "",
+"Yuito Suzuki": "",
+"Junya Ito": "",
+"Ayase Ueda": "",
+"Koki Ogawa": "",
+"Kento Shiogai": "",
+"Keisuke Goto": "",
+"Takefusa Kubo": "",
+"Viktor Johansson": "",
+"Kristoffer Nordfeldt": "",
+"Jacob Widell Zetterström": "",
+"Hjalmar Ekdal": "",
+"Isak Hien": "",
+"Herman Johansson": "",
+"Gustaf Lagerbielke": "",
+"Victor Nilsson Lindelöf": "",
+"Eric Smith": "",
+"Carl Starfelt": "",
+"Gabriel Gudmundsson": "",
+"Elliot Stroud": "",
+"Daniel Svensson": "",
+"Taha Ali": "",
+"Yasin Ayari": "",
+"Lucas Bergvall": "",
+"Alexander Bernhardsson": "",
+"Jesper Karlström": "",
+"Ken Sema": "",
+"Mattias Svanberg": "",
+"Besfort Zeneli": "",
+"Anthony Elanga": "",
+"Viktor Gyökeres": "",
+"Alexander Isak": "",
+"Gustaf Nilsson": "",
+"Benjamin Nygren": "",
+"Aymen Dahmen": "",
+"Sabri Ben Hassen": "",
+"Abdelmouhib Chamakh": "",
+"Dylan Bronn": "",
+"Raed Chikhaoui": "",
+"Montassar Talbi": "",
+"Adem Arous": "",
+"Omar Rekik": "",
+"Yan Valéry": "",
+"Moutaz Neffati": "",
+"Ali Abdi": "",
+"Mohamed Ben Hmida": "",
+"Ellyes Skhiri": "",
+"Anis Ben Slimane": "",
+"Rani Khedira": "",
+"Mortadha Ben Ouanes": "",
+"Ismaël Gharbi": "",
+"Mohamed Hadj-Mahmoud": "",
+"Hannbial": "",
+"Elias Saäd": "",
+"Khalil Ayari": "",
+"Elias Achouri": "",
+"Sebastian Tounekti": "",
+"Hazem Mastouri": "",
+"Firas Chawat": "",
+"Rayan Elloumi": "",
+"Courtois": "",
+"Lammens": "",
+"Mike Penders": "",
+"Zeno Debast": "",
+"Koni De Winter": "",
+"Brandon Mechele": "",
+"Arthur Theate": "",
+"Nathan Ngoy": "",
+"Timothy Castagne": "",
+"Maxim De Cuyper": "",
+"Thomas Meunier": "",
+"Joaquin Seys": "",
+"Kevin De Bruyne": "",
+"Amadou Onana": "",
+"Nicolas Raskin": "",
+"Youri Tielemans": "",
+"Hans Vanaken": "",
+"Axel Witsel": "",
+"Charles De Ketelaere": "",
+"Mathias Fernandez-Pardo": "",
+"Jeremy Doku": "",
+"Romelu Lukaku": "",
+"Alexis Saelemaekers": "",
+"Leandro Trossard": "",
+"Dodi Lukebakio": "",
+"Diego Moreira": "",
+"Mohamed El Shenawy": "",
+"Mostafa Shobeir": "",
+"El Mahdy Soliman": "",
+"Mohamed Alaa": "",
+"Tarek Alaa": "",
+"Hamdi Fathi": "",
+"Ramy Rabia": "",
+"Yasser Ibrahim": "",
+"Hossam Abdelmaguid": "",
+"Mohamed Abdelmonem": "",
+"Mohamed Hany": "",
+"Ahmed Fatouh": "",
+"Karim Hafez": "",
+"Marwan Attia": "",
+"Mohannad Lasheen": "",
+"Nabil Emad Dunga": "",
+"Mahmoud Saber": "",
+"Ahmed Sayed Zizo": "",
+"Mahmoud Trezeguet": "",
+"Emam Ashour": "",
+"Mostafa Ziko": "",
+"Ibrahim Adel": "",
+"Haitham Hassan": "",
+"Mohamed Salah": "",
+"Omar Marmoush": "",
+"Hamza Abdel Karim": "",
+"Alireza Beyranvand": "",
+"Hosein Hoseini": "",
+"Payam Niazmand": "",
+"Shoja Khalilzadeh": "",
+"Hosein Kanaani": "",
+"Ali Nemati": "",
+"Rouzbeh Cheshmi": "",
+"Daniyal Eiri": "",
+"Ehsan Hajisafi": "",
+"Milad Mohammadi": "",
+"Saleh Hardani": "",
+"Ramin Rezaeiyan": "",
+"Saman Ghodoos": "",
+"Saeid Ezatollahi": "",
+"Amir Mohammad Razagah Niya": "",
+"Mohammad Ghorbani": "",
+"Mehdi Ghayedi": "",
+"Ariya Yousefi": "",
+"Alireza Jahanbakhsh": "",
+"Mehdi Torabi": "",
+"Mohammad Mohebbi": "",
+"Mehdi Taremi": "",
+"Amirhossein Hosseinzadeh": "",
+"Denis Dargahi": "",
+"Ali Alipour": "",
+"Shahriyar Moghanloo": "",
+"Max Crocombe": "",
+"Alex Paulsen": "",
+"Michael Woud": "",
+"Tyler Bindon": "",
+"Michael Boxall": "",
+"Nando Pijnaker": "",
+"Tommy Smith": "",
+"Finn Surman": "",
+"Liberato Cacace": "",
+"Francis de Vries": "",
+"Callan Elliot": "",
+"Tim Payne": "",
+"Lachlan Bayliss": "",
+"Joe Bell": "",
+"Matt Garbett": "",
+"Ben Old": "",
+"Alex Rufer": "",
+"Sarpreet Singh": "",
+"Marko Stamenic": "",
+"Ryan Thomas": "",
+"Kosta Barbarouses": "",
+"Eli Just": "",
+"Callum McCowatt": "",
+"Jesse Randall": "",
+"Ben Waine": "",
+"Chris Wood": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkaeQq6uavZlIeMEskQrf9XdW8wtWt647OyA&s",
+"Unai Simón": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYoujUsZZYteNchQu2TAckB7iFyjf2rAbU9A&s",
+"David Raya": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgeKMvbGNqVcbwprDOxNsQI-F4Dfi4Ztoipw&s",
+"Joan García": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFb8ZeqQM4XfMKwPRZpb5VS3wPxwayBFL7ug&s",
+"Cubarsí": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkE6V-s9yQpyZXziKPdOD6qB8ae3888jEbyw&s",
+"Laporte": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiULP70joRRDuY_pGRm95qLjCooKc49t30tQ&s",
+"Eric García": "https://img.a.transfermarkt.technology/portrait/big/466794-1693604801.jpg?lm=1",
+"Cucurella": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjckXvE021x_OKt7MUDu5QaP2zeaZiy9K0Qw&s",
+"Grimaldo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQGHP7k5lQeYzsw27O5jZr3zn4NrJ71jh8KA&s",
+"Pubill": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbanCOO5Dgztc7Gzcm0pu0r8Fw8XMSwBIBzA&s",
+"Marcos Llorente": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuP2xU-509p5RQpsSYw73nM78OiMUA3BCVkg&s",
+"Pedro Porro": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQp6a7Zlu65fUM3rl668dL9-h7uoiZOc2--Bw&s",
+"Pedri": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWDDi8XteSWuZkqg-lKj3dGA_NoI4OktuM2g&s",
+"Fabián Ruiz": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjYytd5lQ690kOFqUR3llKEb9ms4a2hupUxw&s",
+"Martín Zubimendi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcpAqlWSfAQ16nvcwP7WmDqyHhyQ7H8yaiGQ&s",
+"Gavi": "https://cdn-img.staticzz.com/img/planteis/267/7371267_.png",
+"Rodri": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzjpkbX-x8Qc-kyOCXF1kSH14iv2ENjZPspw&s",
+"Álex Baena": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTH5oESr5bovHeR_nB0_HnwPWGKDANRF_mREA&s",
+"Mikel Merino": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtOi4dBNL5pbaU4-0KjrrI3-DsMsNTgIaF6Q&s",
+"Mikel Oyarzabal": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQccIZU3M16-LvFrgF4YH7c-PJ6brmljKkrWA&s",
+"Dani Olmo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfHCKGwUVSrcy63PJB4bwsyWFAz3cWX0Yrsw&s",
+"Nico Williams": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSugqB5pAr7H0ZWLqtM0Lqx16Fk-K84ifHgMg&s",
+"Yeremy Pino": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5yT_2KBKkeYfJoURxPKYezvuXVruv3Whd0A&s",
+"Ferran Torres": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRt5FZp-vK4GfWnXLh2hxpYahGPfGmWLlRW2g&s",
+"Borja Iglesias": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpThvIKLbqLJhJv_2tSnkqEyAlJwCXC1IHwA&s",
+"Víctor Muñoz": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhIGZu31ur0k2jvzqRc72FAHnEkcT-3Hs7Qw&s",
+"Lamine Yamal": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOjNFECLpQ7t2YPNcyNEO55OZ0LP6TakUpsw&s",
+"Josimar Dias": "",
+"Márcio da Rosa": "",
+"Carlos Santos": "",
+"Sidny Cabral": "",
+"Logan Costa": "",
+"Roberto Lopes": "",
+"Kelvin Pires": "",
+"Steven Moreira": "",
+"Wagner Pina": "",
+"Ianique Tavares": "",
+"Edilson Borges": "",
+"Jamiro Monteiro": "",
+"Deroy Duarte": "",
+"Kevin Pina": "",
+"Laros Duarte": "",
+"Telmo Arcanjo": "",
+"Yannick Semedo": "",
+"João Paulo Fernandes": "",
+"Garry Rodrigues": "",
+"Jovane Cabral": "",
+"Ryan Mendes": "",
+"Nuno da Costa": "",
+"Dailon Livramento": "",
+"Gilson Benchimol": "",
+"Willy Semedo": "",
+"Hélio Varela": "",
+"Ahmed Al Kassar": "",
+"Mohammed Al Owais": "",
+"Nawaf Al Aqidi": "",
+"Mohammed Abu Al Shamat": "",
+"Khalid Al Ghannam": "",
+"Abdulelah Al Amri": "",
+"Hassan Kadesh": "",
+"Ali Lajami": "",
+"Hassan Tambakti": "",
+"Jehad Thikri": "",
+"Saud Abdulhamid": "",
+"Moteb Al Harbi": "",
+"Nawaf Boushal": "",
+"Ali Majrashi": "",
+"Nasser Al Dawsari": "",
+"Alaa Al Hajji": "",
+"Ziyad Al Johani": "",
+"Musab Al Juwayr": "",
+"Abdullah Al Khaibari": "",
+"Mohammed Kanno": "",
+"Sultan Mandash": "",
+"Ayman Yahya": "",
+"Feras Al Brikan": "",
+"Salem Al Dawsari": "",
+"Abdullah Al Hamdan": "",
+"Saleh Al Shehri": "",
+"Sergio Rochet": "",
+"Fernando Muslera": "",
+"Santiago Mele": "",
+"Ronald Araujo": "",
+"José María Giménez": "",
+"Santiago Bueno": "",
+"Sebastián Cáceres": "",
+"Guillermo Varela": "",
+"Mathías Olivera": "",
+"Joaquín Piquerez": "",
+"Matías Viña": "",
+"Manuel Ugarte": "",
+"Emiliano Martínez": "",
+"Rodrigo Bentancur": "",
+"Federico Valverde": "",
+"Agustín Canobbio": "",
+"Juan Manuel Sanabria": "",
+"Giorgian De Arrascaeta": "",
+"Nicolás de la Cruz": "",
+"Rodrigo Zalazar": "",
+"Facundo Pellistri": "",
+"Maximiliano Araújo": "",
+"Brian Rodríguez": "",
+"Rodrigo Aguirre": "",
+"Federico Viñas": "",
+"Darwin Núñez": "",
+"Mike Maignan": "",
+"Robin Risser": "",
+"Brice Samba": "",
+"Ibrahima Konaté": "",
+"Jules Koundé": "",
+"Maxence Lacroix": "",
+"William Saliba": "",
+"Dayot Upamecano": "",
+"Lucas Digne": "",
+"Malo Gusto": "",
+"Lucas Hernandez": "",
+"Theo Hernandez": "",
+"N'Golo Kanté": "",
+"Manu Koné": "",
+"Adrien Rabiot": "",
+"Aurélien Tchouaméni": "",
+"Warren Zaïre-Emery": "",
+"Maghnes Akliouche": "",
+"Bradley Barcola": "",
+"Rayan Cherki": "",
+"Ousmane Dembélé": "",
+"Désiré Doué": "",
+"Jean-Philippe Mateta": "",
+"Kylian Mbappé": "",
+"Michael Olise": "",
+"Marcus Thuram": "",
+"Édouard Mendy": "",
+"Mory Diaw": "",
+"Yehvann Diouf": "",
+"Kalidou Koulibaly": "",
+"Moussa Niakhaté": "",
+"Moustapha Mbow": "",
+"Abdoulaye Seck": "",
+"El Hadji Malich Diouf": "",
+"Mamadou Sarr": "",
+"Krépin Diatta": "",
+"Antoine Mendy": "",
+"Ismail Jakobs": "",
+"Ilay Camara": "",
+"Idrissa Gana Gueye": "",
+"Pape Gueye": "",
+"Lamine Camara": "",
+"Habib Diarra": "",
+"Pathé Ciss": "",
+"Pape Matar Sarr": "",
+"Bara Sapoko Ndiaye": "",
+"Sadio Mané": "",
+"Ismaila Sarr": "",
+"Iliman Ndiaye": "",
+"Assane Diao": "",
+"Ibrahim Mbaye": "",
+"Nicolas Jackson": "",
+"Bamba Dieng": "",
+"Chérif Ndiaye": "",
+"Jalal Hassan": "",
+"Ahmed Basil": "",
+"Fahad Talib": "",
+"Mirkhas Doski": "",
+"Ahmed Maknzi": "",
+"Manaf Younis": "",
+"Akam Hashim": "",
+"Zaid Tahsin": "",
+"Rebin Sulaka": "",
+"Mustafa Saadoun": "",
+"Frans Putros": "",
+"Hussein Ali": "",
+"Aimar Sher": "",
+"Zaid Ismail": "",
+"Amir Al-Ammari": "",
+"Kevin Yaqoub": "",
+"Zidane Iqbal": "",
+"Ahmed Qasim": "",
+"Ibrahim Bayesh": "",
+"Ali Jassim": "",
+"Yousef Amin": "",
+"Marco Faraj": "",
+"Ali Al-Hamadi": "",
+"Aymen Hussein": "",
+"Mohanad Ali": "",
+"Ali Youssef": "",
+"Egil Selvik": "",
+"Orjan Nyland": "",
+"Sander Tangvik": "",
+"Kristoffer Ajer": "",
+"Henrik Falchener": "",
+"Sondre Langas": "",
+"Torbjorn Heggem": "",
+"Leo Ostigard": "",
+"Fredrik Bjorkan": "",
+"Holmgren Pedersen": "",
+"Julian Ryerson": "",
+"David Moller": "",
+"Martin Odegaard": "",
+"Patrick Berg": "",
+"Kristian Thorstvedt": "",
+"Thelo Aasgaard": "",
+"Fredrik Aursnes": "",
+"Sander Berge": "",
+"Morten Thorsby": "",
+"Strand Larsen": "",
+"Oscar Bobb": "",
+"Erling Haaland": "",
+"Andreas Schjelderup": "",
+"Jens Petter Hauge": "",
+"Antonio Nusa": "",
+"Alexander Sorloth": "",
+"Emiliano Martínez": "https://cdn-img.staticzz.com/img/planteis/new/41/92/11084192_emiliano_martinez_20260207230457.jpg",
+"Gerónimo Rulli": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQrTRrZJgJiXiPL-w8KgxyIquvBhlxbUrHAA&s",
+"Juan Musso": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIhXeW5UGUyqR3kcD549Ew-neBnuuK5AGbiA&s",
+"Cuti Romero": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3xDErHREC1PckyxC93aHAtKRMaB40q38vA&s",
+"Otamendi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJyobfOfHDVE2UOMsT6Fqk3v4Y07ywwbLQQg&s",
+"Lisandro Martínez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOQhs7ao6OyVqFscBumHZIXECzbzSxxjTh7g&s",
+"Leonardo Balerdi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFuM-JTT-f-OgXWB-DdV6DEYRdQMPhfRpFkQ&s",
+"Facundo Medina": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRymrfdV-4uC8MKuf148wfqNI8kTmnHxrTazQ&s",
+"Nahuel Molina": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSze3TkCBqeo4mzPvgEXyb7r3gleocgUwFMXg&s",
+"Gonzalo Montiel": "https://www.ogol.com.br/img/jogadores/new/13/08/1311308_gonzalo_montiel_20250716005339.jpg",
+"Nicolás Tagliafico": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4WAOwxJ3ckgibAoYDwnwPxnhvUn8KuM8YsA&s",
+"De Paul": "https://cdn-img.staticzz.com/img/planteis/701/7371701_.png",
+"Enzo Fernández": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVkiDj0kyzkYscFRx4MWnUitcpTzwiO51GwQ&s",
+"Paredes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVDshKvnuTUh84mgoRlhWtPo9H9yaN61fU7w&s",
+"Mac Allister": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH_zQHoOjqeSHRWmTCI45vybaBGt9PZ9Lt1g&s",
+"Valentín Barco": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2lp47Lmcouak9K1K5KbG1NIvMFsFDgF2zfA&s",
+"Lo Celso": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaHwTNCroqnhiRH1--hPkhpsfYDtqcc0zqXA&s",
+"Exequiel Palacios": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnUYyz6uBZhyOkW5lp-zu72Pqpjv9LDo663A&s",
+"Thiago Almada": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj3uYCNMV29O-K9uiBBHPr2Icvr-i3hC0gEA&s",
+"Nico Paz": "https://www.ogol.com.br/img/jogadores/new/69/54/896954_nico_paz_20260101143540.png",
+"Lionel Messi": "https://www.ogol.com.br/img/jogadores/new/05/92/10592_lionel_messi_20260224232338.png",
+"Nico González": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKCOWLU7Xvej3YZkkbF6dEwyF6uYQxQ92cZw&s",
+"Giuliano Simeone": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR15t9tx4pU_4DejhgX5BxCeL4AwKlL5oj9aw&s",
+"Flaco Lopez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT61P_Y-vgJw6E3ANcqdIsTA52m_EmsV8C4jA&s",
+"Julián Álvarez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8VXNXHfObkzd1pxxXPo9mwEFNRBmzT5uJpA&s",
+"Lautaro Martínez": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWlWHkFgiZETHuy3h3pqjAmLspZCylJxpH7Q&s",
+"Luca Zidane": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0DVGPxTywhILX-v5WGyzW2BPQ7rHBmb3QNw&s",
+"Oussama Benbot": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUSztBMWv0BK2xiChfvaJgdUH-Eoqz3o73Ug&s",
+"Melvin Mastil": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCwybVyUOhFM-V7qsHVKrsAv8mu62tViNDqg&s",
+"Abdelatif Ramdane": "",
+"Aissa Mandi": "",
+"Ramy Bensebaini": "",
+"Zineddine Belaid": "",
+"Mohamed Amine Tougai": "",
+"Rafik Belghali": "",
+"Samir Chergui": "",
+"Rayan Ait-Nouri": "",
+"Jaouen Hadjam": "",
+"Achref Abada": "",
+"Nabil Bentaleb": "",
+"Hicham Boudaqui": "",
+"Houssem Aouar": "",
+"Farès Chaibi": "",
+"Ibrahim Maza": "",
+"Yacine Titraoui": "",
+"Ramiz Zerrouki": "",
+"Mohamed Amine Amoura": "",
+"Nadhir Benbouali": "",
+"Adil Boulbina": "",
+"Farès Ghedjemis": "",
+"Amine Gouri": "",
+"Anis Hadj Moussa": "",
+"Riyad Mahrez": "",
+"Alexander Schlager": "",
+"Florian Wiegele": "",
+"Patrick Pentz": "",
+"David Affengruber": "",
+"Kevin Danso": "",
+"Philipp Lienhart": "",
+"Michael Svoboda": "",
+"David Alaba": "",
+"Stefan Posch": "",
+"Phillipp Mwene": "",
+"Alexander Prass": "",
+"Marco Friedl": "",
+"Xaver Schlager": "",
+"Nicolas Seiwald": "",
+"Marcel Sabitzer": "",
+"Florian Grillitsch": "",
+"Carney Chukwuemeka": "",
+"Romano Schmid": "",
+"Christoph Baumgartner": "",
+"Konrad Laimer": "",
+"Patrick Wimmer": "",
+"Paul Wanner": "",
+"Alessandro Schopf": "",
+"Marko Arnautović": "",
+"Michael Gregoritsch": "",
+"Saša Kalajdžić": "",
+"Yazeed Abu Laila": "",
+"Abdullah Al-Fakhouri": "",
+"Nour Bani Attiah": "",
+"Abdallah Nasib": "",
+"Saed Al-Rosan": "",
+"Yazan Al-Arab": "",
+"Mohammad Abualnadi": "",
+"Husam Abu Dahab": "",
+"Anas Badawi": "",
+"Mohannad Abu Taha": "",
+"Saleem Obaid": "",
+"Ihsan Haddad": "",
+"Mohammad Abu Hashish": "",
+"Nour Al-Rawabdeh": "",
+"Nizar Al-Rashdan": "",
+"Ibrahim Sadeh": "",
+"Rajaei Ayed": "",
+"Amer Jamous": "",
+"Mohammad Al-Dawoud": "",
+"Mahmoud Al-Mardi": "",
+"Musa Al-Taamari": "",
+"Mohammad Abu Zrayq": "",
+"Ali Al-Azaizeh": "",
+"Odeh Fakhouri": "",
+"Ibrahim Sabra": "",
+"Ali Olwan": "",
+"Diogo Costa": "https://www.ogol.com.br/img/jogadores/new/44/06/284406_diogo_costa_20251027223057.png",
+"José Sá": "https://www.ogol.com.br/img/jogadores/new/48/60/164860_jose_sa_20250816192643.png",
+"Rui Silva": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQL_Hab1Qz4ZoVaJbM4dZ5cHf6R156m5zVlAw&s",
+"Ricardo Velho": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0tFSJTwJQyuvaTTT14SDmqOMnPSsIVyNdvw&s",
+"Gonçalo Inácio": "https://www.ogol.com.br/img/jogadores/new/41/59/384159_goncalo_inacio_20250811142757.png",
+"Renato Veiga": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAKVzQfP0hitJfgllc-mCYhb98B_62T5JUCQ&s",
+"Rúben Dias": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLzBEXgdkae_a-J_a9Drj011LWWSKTJjSg0A&s",
+"Tomás Araújo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3jecbIXolGVHKuYDhJK12oHFkNr3ibCQFFQ&s",
+"Diogo Dalot": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_55sEzB4F-brcDjNPSqiUtdImMxK6I-alTQ&s",
+"Matheus Nunes": "https://img.uefa.com/imgml/TP/players/1/2026/324x324/250145803.jpg",
+"Nélson Semedo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHqm2NODAI9Wlm2iPPp4-3OXpOW1HrtDlTVg&s",
+"João Cancelo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXa1pQ5pzgVY4GwaDTN7yVEzUmJ5iw-XvhUg&s",
+"Nuno Mendes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWtUS4RssOT19IyYgMR9kCmtuI5dR3EJjdPg&s",
+"Rúben Neves": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzmcmkqErA7Qm58k84VKcJ07d9Wpe8ihd2SA&s",
+"Samuel Costa": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtoGye5pdOeY3ld0koqHI7BO10DCDYHpjVWw&s",
+"João Neves": "https://www.ogol.com.br/img/jogadores/new/76/29/587629_joao_neves_20251114002401.png",
+"Vitinha": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEH34i-H-yw-34BUZFRdcEuWksTmLpOhErVA&s",
+"Bruno Fernandes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5QV9-Am5PqhOyCWnvPcBQTdg5FRSAyYQF4A&s",
+"Bernardo Silva": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnYyMko3esUvU66168uEdibwrL1U7BZLxJ7Q&s",
+"João Félix": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxp4MWvfvwumIlxyUOej833N4B3v_ICA0uYg&s",
+"Francisco Trincão": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe3d1n5PMnsnP6_-Q2dDoCcyjNvioLGuCPFw&s",
+"Francisco Conceição": "https://www.ogol.com.br/img/jogadores/new/81/54/318154_francisco_conceicao_20260104223323.png",
+"Pedro Neto": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROWFXa_FDNjyBPE9r43BPf5BghWa_uFhfcHA&s",
+"Rafael Leão": "https://www.ogol.com.br/img/jogadores/new/06/34/80634_rafael_leao_20260103003827.png",
+"Gonçalo Guedes": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTM2yShOQTBWYNHx2Yg9ePCorbXj9k79sNR9w&s",
+"Gonçalo Ramos": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2QaNK1WJimhnPtvlniUI45WqdatGIYfBDPg&s",
+"Cristiano Ronaldo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg9MUR0dktNZ13Tij1Zn8iDSFkF2Fo-pecjg&s",
+"Timothy Fayulu": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFck0RCCq-Pksh7O6Yh4opkXDTM-m8QzhfDg&s",
+"Lionel Mpasi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTw2OPWbcPtPHiKXY5xi9fRV7-L2jWS5kldPQ&s",
+"Matthieu Epolo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBMQps8jv1h_FHBcibzaLeCIsLtn96Sx9sLg&s",
+"Gédéon Kalulu": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxXM-bWTDmek9ZuKyUZ-AFsbNgqIq5_ynLuQ&s",
+"Steve Kapuadi": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpaQ8YLpHZn93kvIfDNejSqgenpLoyABPyHA&s",
+"Aaron Tshibola": "https://www.ogol.com.br/img/jogadores/34/371834_20230822160130_aaron_tshibola.png",
+"Axel Tuanzebe": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTERxMRnOSMuF-U4nBWpn3Ietx8cxjZP3uJiQ&s",
+"Chancel Mbemba": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCTEQysBJnk2KybjP99EtociCIjKS6KYGOKw&s",
+"Dylan Batubinsika": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2zifw1WCOcK5XQ59tJ5bj140W2xLue-gefg&s",
+"Aaron Wan-Bissaka": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTofbpozDIu1lT85RYA7pN502wDPzqClVu3xQ&s",
+"Joris Kayembe": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8VXuaICeuT7UceqdkldEFHbrjb9bKOOZ67w&s",
+"Arthur Masuaku": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQU-Kd15T_uOwcbKJDWrnkIX3u3Fha-glKkA&s",
+"Noah Sadiki": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAkjPKaRTG3UZNlcNy1MrOtU3j99XVW95kNw&s",
+"Samuel Moutoussamy": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBk6ZpQHd9rp3OTO1Piwf6wcsOaxFGDXWKJQ&s",
+"Edo Kayembe": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_LwVUEjBHVN6dKZn4eknp34rrvcwC772cMw&s",
+"Ngal'ayel Mukau": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLGMcZGjoKowMtGm2U0BxFQXMqP3gjECbZ6g&s",
+"Charles Pickel": "https://www.ogol.com.br/img/jogadores/new/91/44/1339144_charles_pickel_20250912004100.jpg",
+"Nathanael Mbuku": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiwg9Jf-KwAAm8c_uf9meWIk5ZuXkEpf5jvQ&s",
+"Brian Cipenga": "https://www.ogol.com.br/img/jogadores/new/26/45/1322645_brian_cipenga_20250810140543.jpg",
+"Theo Bongonda": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRC3CrB4UJcR60_jU0YU2qtXCEwgnSZMVG8Q&s",
+"Gael Kakuta": "https://www.ogol.com.br/img/jogadores/new/35/06/83506_gael_kakuta_20250213145645.jpg",
+"Meschack Elia": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeVg6y0_PGKLp-eIhTVqP5eD3aN_2fxu1KFg&s",
+"Fiston Mayele": "https://www.ogol.com.br/img/jogadores/new/78/49/747849_fiston_mayele_20260521104707.jpg",
+"Cédric Bakambu": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXsosB7Ik8d5ESib2KPD0CXqn6A4x_8bIE3g&s",
+"Simon Banza": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIskAzy32eVaOyi9qnp_R1tgYcdQ0BUFc5pQ&s",
+"Yoane Wissa": "https://cdn-img.staticzz.com/img/planteis/new/06/72/11530672_yoane_wissa_20240818122332.png",
+"Otkir Yusupov": "https://img.a.transfermarkt.technology/portrait/big/311958-1777787766.png?lm=1",
+"Abduvohid Nematov": "https://www.ogol.com.br/img/jogadores/new/89/51/778951_abduvohid_nematov_20260610152810.jpg",
+"Botirali Ergashev": "https://img.a.transfermarkt.technology/portrait/big/312690-1745331173.png?lm=1",
+"Abdukodir Husanov": "https://www.ogol.com.br/img/jogadores/new/40/90/964090_abdukodir_khusanov_20251110125631.png",
+"Rustam Ashurmatov": "https://www.ogol.com.br/img/jogadores/new/51/34/375134_rustamjon_ashurmatov_20260321163625.png",
+"Umar Eshmurodov": "https://img.a.transfermarkt.technology/portrait/big/493725-1743416751.png?lm=1",
+"Behruz Karimov": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQp0c1atlfCF8sLHADH8-YqyOD0-91fXDeAwg&s",
+"Hojiakbar Alijonov": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0KMtmzNmE4G43FJZdHdYeKIJn5jqIx3UQlA&s",
+"Farruh Sayfiyev": "https://img.a.transfermarkt.technology/portrait/big/212499-1745331595.png?lm=1",
+"Sherzod Nasrullayev": "https://www.ogol.com.br/img/jogadores/new/89/52/778952_sherzod_nasrullaev_20260610153756.jpg",
+"Abdulla Abdullayev": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwWqlgr0u5DRHxkaz0zj7rCD-qsXgHDAC5ew&s",
+"Avazbek Olmasaliyev": "https://img.a.transfermarkt.technology/portrait/big/538764-1726298244.png?lm=1",
+"Jahongir Orozov": "https://img.a.transfermarkt.technology/portrait/big/989069-1745338930.png?lm=1",
+"Akmal Mozgovoy": "https://img.a.transfermarkt.technology/portrait/big/562022-1743417096.png?lm=1",
+"Otabek Shukurov": "https://img.a.transfermarkt.technology/portrait/big/294525-1728579364.png?lm=1",
+"Jamshid Iskanderov": "https://img.a.transfermarkt.technology/portrait/big/260857-1745331701.png?lm=1",
+"Odil Hamrobekov": "https://img.a.transfermarkt.technology/portrait/big/288915-1745401035.png?lm=1",
+"Jaloliddin Masharipov": "https://img.a.transfermarkt.technology/portrait/big/274536-1685034960.PNG?lm=1",
+"Oston O'runov": "https://img.a.transfermarkt.technology/portrait/big/492556-1614842509.png?lm=1",
+"Dostonbek Hamdamov": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ0ERhyZaTVpYQoaP5og-eEc_kUR1V4DDN_w&s",
+"Aziz G'aniyev": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtSfE7UQm6Nv2BK2tw9xHFUFgRVn1JFWs4Og&s",
+"Abbosbek Fayzullayev": "https://img.a.transfermarkt.technology/portrait/big/754037-1759747064.jpg?lm=1",
+"Sherzod Esanov": "https://img.a.transfermarkt.technology/portrait/big/989068-1688483980.png?lm=1",
+"Eldor Shomurodov": "https://img.a.transfermarkt.technology/portrait/big/358166-1759747995.jpg?lm=1",
+"Igor Sergeyev": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSil1ScKc8HF993rfSTPAwD5Lpfe7tCEfR7RA&s",
+"Azizbek Omonov": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcVkZDE8_xBEb6_FauAm6BeQYuUFgPDA9ZeQ&s",
+"Camilo Vargas": "https://www.ogol.com.br/img/jogadores/new/42/27/84227_camilo_vargas_20260527205926.jpg",
+"Alvaro Montero": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8CxkZ11Ri8kW2wn5KcZ_rT3eRaprN6QdimQ&s",
+"David Ospina": "https://cdn-img.staticzz.com/img/planteis/new/80/07/7028007_david_ospina_20240717203642.jpg",
+"Davinson Sánchez": "https://img.a.transfermarkt.technology/portrait/big/341429-1779992459.png?lm=1",
+"Jhon Lucumí": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCbOn7CnOn-t25Dy-KcD3TSpWncZp2bdW_MA&s",
+"Yerry Mina": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuXMVSk9B1zTa3ZBKFgZI53gOb9dfVH82uvw&s",
+"Willer Ditta": "https://www.ogol.com.br/img/jogadores/new/81/14/658114_willer_ditta_20260528102000.jpg",
+"Daniel Muñoz": "https://www.ogol.com.br/img/jogadores/new/32/91/553291_daniel_munoz_20251204105751.png",
+"Santiago Arias": "https://cdn-img.staticzz.com/img/planteis/new/63/42/9836342_santiago_arias_20240909045152.jpg",
+"Johan Mojica": "https://www.ogol.com.br/img/jogadores/new/85/73/258573_johan_mojica_20260528102202.png",
+"Deiver Machado": "https://www.ogol.com.br/img/jogadores/new/14/59/381459_deiver_machado_20260528103137.png",
+"Richard Ríos": "https://www.ogol.com.br/img/jogadores/new/42/67/744267_richard_rios_20251025232855.png",
+"Jefferson Lerma": "https://www.ogol.com.br/img/jogadores/new/04/49/380449_jefferson_lerma_20260122212210.png",
+"Kevin Castaño": "https://cdn-img.staticzz.com/img/planteis/new/42/14/14414214_kevin_castano_20250623145810.jpg",
+"Gustavo Puerta": "https://www.ogol.com.br/img/jogadores/new/55/68/915568_gustavo_puerta_20260528104619.png",
+"Jhon Arias": "https://www.ogol.com.br/img/jogadores/new/12/06/521206_jhon_arias_20250816192230.png",
+"Jorge Carrascal": "https://cdn-img.staticzz.com/img/planteis/new/07/03/11320703_jorge_carrascal_20260201021033.jpg",
+"Juan Portilla": "https://cdn-img.staticzz.com/img/planteis/new/37/51/9733751_juan_portilla_20240423075044.jpg",
+"Juan Quintero": "",
+"James Rodríguez": "",
+"Jaminton Campaz": "",
+"Cucho Hernández": "",
+"Luis Díaz": "",
+"Luis Suárez": "",
+"Andrés Gómez": "",
+"Jhon Córdoba": "",
+"Jordan Pickford": "",
+"Dean Henderson": "",
+"James Trafford": "",
+"Ezri Konsa": "",
+"Jarell Quansah": "",
+"John Stones": "",
+"Marc Guehi": "",
+"Dan Burn": "",
+"Reece James": "",
+"Djed Spence": "",
+"Tino Livramento": "",
+"Declan Rice": "",
+"Elliot Anderson": "",
+"Kobbie Mainoo": "",
+"Jordan Henderson": "",
+"Morgan Rogers": "",
+"Jude Bellingham": "",
+"Eberechi Eze": "",
+"Harry Kane": "",
+"Ivan Toney": "",
+"Ollie Watkins": "",
+"Bukayo Saka": "",
+"Marcus Rashford": "",
+"Anthony Gordon": "",
+"Noni Madueke": "",
+"Dominik Livakovic": "",
+"Dominik Kotarski": "",
+"Ivor Pandur": "",
+"Josko Gvardiol": "",
+"Duje Caleta-Car": "",
+"Josip Sutalo": "",
+"Marin Pongracic": "",
+"Martin Erlic": "",
+"Luka Vuskovic": "",
+"Josip Stanisic": "",
+"Luka Modric": "",
+"Mateo Kovacic": "",
+"Mario Pasalic": "",
+"Nikola Vlasic": "",
+"Luka Sucic": "",
+"Martin Baturina": "",
+"Kristijan Jakic": "",
+"Petar Sucic": "",
+"Nikola Moro": "",
+"Toni Fruk": "",
+"Ivan Perisic": "",
+"Andrej Kramaric": "",
+"Ante Budimir": "",
+"Marco Pasalic": "",
+"Peter Musa": "",
+"Igor Matanovic": "",
+"Benjamin Asare": "",
+"Lawrence Ati-Zigi": "",
+"Joseph Anang": "",
+"Abdul Mumin": "",
+"Jerome Opoku": "",
+"Jonas Adjetey": "",
+"Kojo Oppong Peprah": "",
+"Derrick Luckassen": "",
+"Baba Abdul Rahman": "",
+"Gideoh Mensah": "",
+"Marvin Senaya": "",
+"Alidu Seidu": "",
+"Elisha Owusu": "",
+"Thomas Partey": "",
+"Kwasi Sibo": "",
+"Augustine Boakye": "",
+"Caleb Yirenkyi": "",
+"Abdul Fatawu Issahaku": "",
+"Christopher Bonsu Baah": "",
+"Ernest Nuamah": "",
+"Antoine Semenyo": "",
+"Brandon Thomas-Asante": "",
+"Kamal Deen Sulemana": "",
+"Prince Kwabena Adu": "",
+    };
+    function getFotoUrl(nome) { return fotosJogadores[nome] || "https://via.placeholder.com/400x400?text=📷+Sem+Foto"; }
+    function abrirFotoModal(nome) { document.getElementById('foto-jogador').src = getFotoUrl(nome); document.getElementById('nome-jogador-foto').innerHTML = `📸 ${nome}`; document.getElementById('modal-foto').style.display = 'flex'; }
+    function fecharFoto() { document.getElementById('modal-foto').style.display = 'none'; }
+    function fecharElenco() { document.getElementById('m-elenco').style.display = 'none'; }
+    function botoesComFotos(lista) { return lista.map(n => `<button class="jogador-btn" onclick="abrirFotoModal('${n.replace(/'/g, "\\'")}')">${n}</button>`).join(''); }
+    
+    // ===================== ELENCOS OFICIAIS DAS 48 SELEÇÕES =====================
+    const elencos = {
+      "México": { 
+        goleiros: ["Guillermo Ochoa", "Carlos Acevedo", "Raúl Rangel"],
+        zagueiros: ["César Montes", "Edson Álvarez", "Johan Vásquez", "Erik Lira", "Luis Romo"],
+        laterais: ["Jorge Sánchez", "Israel Reyes", "Jesús Gallardo", "Mateo Chávez"],
+        meias: ["Álvaro Fidalgo", "Orbelín Pineda", "Obed Vargas", "Gilberto Mora", "César Huerta", "Luis Chávez", "Roberto Alvarado", "Brian Gutiérrez"],
+        atacantes: ["Raúl Jiménez", "Alexis Vega", "Santiago Giménez", "Armando González", "Julián Quiñones", "Guillermo Martínez"],
+        tecnico: "Javier Aguirre"
+      },       
+      "África do Sul": {
+        goleiros: ["Ronwen Williams","Ricardo Goss","Sipho Chaine"],
+        zagueiros:["Olwethu Makhanya","Nkosinathi Sibisi","Khulumani Ndamane"],
+        laterais: ["Khuliso Mudau","Bradley Cross","Aubrey Modiba","Thabang Matuludi","Mbekezeli Mbokazi","Samukele Kabini"],
+        meias:["Teboho Mokoena","Brooklyn Poggenpoel","Lebohang Maboe","Kamogelo Sebelebele"],
+        atacantes:["Lyle Foster","Oswin Appollis","Patrick Maswanganyi","Brandon Peterson","Thabiso Monyane"],
+        tecnico: "Hugo Broos"
+      },
+      "República Tcheca": {
+        goleiros: ["Lukáš Horníček","Matěj Kovář","Jindřich Staněk"],
+        zagueiros:["Tomáš Holeš","Robin Hranáč","Štěpán Chaloupek","Ladislav Krejčí","David Zima"],
+        laterais: ["Vladimír Coufal","David Douděra","David Jurásek","Jaroslav Zelený"],
+        meias: ["Lukáš Červ","Vladimír Darida","Lukáš Provod","Michal Sadílek","Hugo Sochůrek","Alexandr Sojka","Tomáš Souček","Pavel Šulc","Denis Višinský"],
+        atacantes: ["Adam Hložek","Tomáš Chorý","Mojmír Chytil","Patrik Schick","Jan Kuchta"],
+        tecnico: "Ivan Hašek"
+      },
+      "Coreia do Sul": {
+        goleiros: ["Kim Seunggyu","Song Bumkeun","Jo Hyeonwoo"],
+        zagueiros: ["Kim Min-jae","Park Jinseob","Lee Hanbeom","Cho Yumin"],
+        laterais: ["Kim Moonhwan","Kim Taehyeon","Seol Youngwoo","Jens Castrop","Lee Kihyuk","Lee Taeseok"],
+        meias: ["Kim Jingyu","Bae Junho","Paik Seungho","Yang Hyunjun","Eom Jisung","Lee Kang-in","Lee Donggyeong","Lee Jaesung","Hwang Inbeom","Hwang Heechan"],
+        atacantes: ["Son Heung-min","Oh Hyeongyu","Cho Gue-sung"],
+        tecnico: "Hong Myung-bo"
+      },
+      "Canadá": {
+        goleiros: ["Dayne St. Clair","Maxime Crépeau","Owen Goodman"],
+        zagueiros: ["Alistair Johnston","Derek Cornelius","Joel Waterman","Luc de Fougerolles","Moise Bombito","Alfie Jones"],
+        laterais: ["Richie Laryea","Kiko Sigur","Alphonso Davies"],
+        meias: ["Stephen Eustáquio","Ismael Koné","Tajon Buchanan","Mathieu Choinière","Ali Ahmed","Nathan Saliba","Liam Millar","Marcelo Flores","Jacob Shaffelburg","Jonathan Osorio"],
+        atacantes: ["Jonathan David","Cyle Larin","Tani Oluwaseyi","Promise David"],
+        tecnico: "Jesse Marsch"
+      },
+      "Bósnia e Herzegovina": { 
+        goleiros: ["Nikola Vasilj","Martin Zlomislic","Osman Hadzikic"],
+        zagueiros: ["Nihad Mujakic","Nikola Katic","Tarik Muharemovic","Stjepan Radeljic","Dennis Hadzikadunic","Nidal Celik"],
+        laterais: ["Sead Kolasinac","Amar Dedic"],
+        meias: ["Amir Hadziahmetovic","Ivan Sunjic","Ivan Basic","Dzenis Burnic", "Benjamin Tahirovic","Amar Memic","Armin Gigovic","Kerim Alajbegovic"],
+        atacantes: ["Esmir Bajraktarevic","Ermin Mahmic","Ermedin Demirovic","Jovo Lukic","Samed Bazdar","Haris Tabakovic","Edin Dzeko"],
+        tecnico: "Sergej Barbarez"
+      },
+      "Catar": {
+        goleiros: ["Mahmoud Abunada","Meshaal Barsham","Salah Zakaria"],
+        zagueiros: ["Boualem Khoukhi","Lucas Mendes","Issa Laye"],
+        laterais: ["Ayoub Al-Alawi","Homam Al-Amin","Pedro Miguel","Al-Hashmi Al-Hussain","Sultan Al-Brake"],
+        meias: ["Assim Madibo","Abdulaziz Hatem","Ahmed Fathy","Karim Boudiaf","Jassem Gaber","Mohamed Mannaj"],
+        atacantes: ["Ahmed Al-Ganehi","Ahmed Alaa","Akram Afif","AlMoez Ali","Edmilson Junior","Hasan Al-Haydos","Mohammed Muntari","Tahsin Mohammed","Youssef Abdulrazzaq"],
+        tecnico: "Julen Lopetegui"
+      },
+      "Suíça": {
+        goleiros: ["Marvin Keller","Gregor Kobel","Yvon Mvogo"],
+        zagueiros: ["Manuel Akanji","Aurèle Amenda","Eray Cömert","Nico Elvedi","Luca Jaquez"],
+        laterais: ["Miro Muheim","Ricardo Rodríguez","Silvan Widmer"],
+        meias: ["Michel Aebischer","Christian Fassnacht","Remo Freuler","Ardon Jashari","Johan Manzambi","Fabian Rieder","Djibril Sow","Rubin Vargas","Granit Xhaka","Denis Zakaria"],
+        atacantes: ["Zeki Amdouni","Breel Embolo","Cedric Itten","Dan Ndoye","Noah Okafor"],
+        tecnico: "Murat Yakin"
+      },
+      "Brasil": { 
+        goleiros:["Alisson","Ederson","Weverton"], 
+        zagueiros:["Marquinhos","Gabriel Magalhães","Bremer","Léo Pereira","Ibañez"], 
+        laterais:["Alex Sandro","Danilo","Wesley","Douglas Santos"], 
+        meias:["Bruno Guimarães","Casemiro","Lucas Paquetá","Danilo Santos","Fabinho"], 
+        atacantes:["Neymar","Vini Jr","Raphinha","Endrick","Gabriel Martinelli","Matheus Cunha","Igor Thiago","Luiz Henrique","Rayan"], 
+        tecnico:"Carlo Ancelotti" 
+      },
+      "Marrocos": {
+        goleiros: ["Bounou","El Kajoui","Tagnaouti"],
+        zagueiros: ["Belammari","Marwane Saadane","Riad","Halhal","Diop"],
+        laterais: ["Mazraoui","Salah-Eddine","Hakimi","El Ouahdi"],
+        meias: ["El Mourabet","Bouaddi","El Aynaoui","Amrabat","Ounahi","El Khannouss","Saibari"],
+        atacantes: ["Amine Sbai","Talbi","Rahimi","El Kaabi","Brahim Díaz","Gessime","Echghouyabe"],
+        tecnico: "Mohamed Ouahbi"
+      },
+      "Haiti": {
+    goleiros: ["Johnny Placide","Alexandre Pierre","Josué Duverger"],
+    zagueiros: ["Duke Lacroix","Martin Experience","Ricardo Ade","Hannes Delcroix","Keeto Thermoncy"],
+    laterais: ["Carlens Arcus","Wilguens Pauguain","JK Duverne"],
+    meias: ["Garven-Michée Metusala","Carl-Fred Sainthe","Jean-Jacques Danley","Jeanricner Bellegarde","Pierre Woodenski","Dominique Simon"],
+    atacantes: ["Louicius Deedson","Ruben Providence","Josué Casimir","Derrick Etienne","Wilson Isidor","Duckens Nazon","Frantzdy Pierrot","Yassin Fortune","Lenny Joseph"],
+    tecnico: "Sébastien Migné"
+},
+      "Escócia": {
+    goleiros: ["Craig Gordon","Angus Gunn","Liam Kelly"],
+    zagueiros: ["Grant Hanley","Jack Hendry","Dom Hyam","Scott McKenna","John Souttar"],
+    laterais: ["Aaron Hickey","Nathan Patterson","Anthony Ralston","Andy Robertson","Kieran Tierney"],
+    meias: ["Ryan Christie","Findlay Curtis","Lewis Ferguson","Ben Gannon-Doak","Tyler Fletcher","John McGinn","Kenny McLean","Scott McTominay"],
+    atacantes: ["Che Adams","Lyndon Dykes","George Hirst","Lawrence Shankland","Ross Stewart"],
+    tecnico: "Steve Clarke"
+},
+      "Estados Unidos": {
+    goleiros: ["Chris Brady","Matt Freese","Matt Turner"],
+    zagueiros: ["Auston Trusty","Chris Richards","Mark McKenzie","Tim Ream","Miles Robinson"],
+    laterais: ["Alex Freeman","Antonee Robinson","Max Arfsten","Joe Scally","Sergiño Dest"],
+    meias: ["Brenden Aaronson","Cristian Roldan","Gio Reyna","Malik Tillman","Sebastian Berhalter","Tyler Adams","Weston McKennie"],
+    atacantes: ["Alex Zendejas","Christian Pulisic","Folarin Balogun","Haji Wright","Ricardo Pepi","Tim Weah"],
+    tecnico: "Mauricio Pochettino"
+},
+      "Paraguai": {
+    goleiros: ["Orlando Gill","Gatito Fernández","Gastón Olveira"],
+    zagueiros: ["Fabián Balbuena","Omar Alderete","Gustavo Gómez","Alexandro Maidana","Junior Alonso"],
+    laterais: ["Juan Cáceres","José Canale","Gustavo Velázquez"],
+    meias: ["Braian Ojeda","Damián Bobadilla","Andrés Cubas","Diego Gómez","Alejandro Romero Gamarra","Mauricio","Matías Galarza"],
+    atacantes: ["Gustavo Caballero","Ramón Sosa","Miguel Almirón","Gabriel Ávalos","Isidro Pitta","Álex Arce","Julio Enciso","Antonio Sanabria"],
+    tecnico: "Gustavo Alfaro"
+},
+      "Austrália": {
+    goleiros: ["Patrick Beach","Paul Izzo","Maty Ryan"],
+    zagueiros: ["Cameron Burgess","Alessandro Circati","Milos Degenek","Lucas Herrington","Harry Souttar"],
+    laterais: ["Aziz Behich","Jordan Bos","Jason Geria","Jacob Italiano","Kai Trewin"],
+    meias: ["Cameron Devlin","Ajdin Hrustic","Jackson Irvine","Connor Metcalfe","Paul Okon-Engstler","Aiden O'Neill"],
+    atacantes: ["Nestory Irankunda","Mathew Leckie","Awer Mabil","Mohamed Toure","Nishan Velupillay","Cristian Volpato","Tete Yengi"],
+    tecnico: "Tony Popovic"
+},
+      "Turquia": {
+    goleiros: ["Altay Bayindir","Mert Günok","Ugurcan Cakir"],
+    zagueiros: ["Abdulkerim Bardakci","Caglar Soyuncu","Merih Demiral","Ozan Kabak","Akaydin"],
+    laterais: ["Eren Elmalı","Ferdi Kadıoğlu","Mert Müldür","Zeki Celik"],
+    meias: ["Hakan Calhanoglu","Ismail Yuksek","Kaan Ayhan","Orkun Kökçü","Salih Ozcan"],
+    atacantes: ["Arda Güler","Barış Alper Yılmaz","Can Uzun","Deniz Gül","Irfan Can Kahveci","Kenan Yildiz","Kerem Akturkoglu","Oguz Aydin","Yunus Akgun"],
+    tecnico: "Vincenzo Montella"
+},
+      "Alemanha": {
+    goleiros: ["Oliver Baumann","Manuel Neuer","Alexander Nubel"],
+    zagueiros: ["Waldemar Anton","Antonio Rudiger","Nico Schlotterbeck","Jonathan Tah","Malick Thiaw"],
+    laterais: ["Nathaniel Brown","Joshua Kimmich","David Raum"],
+    meias: ["Pascal Gross","Felix Nmecha","Aleksandar Pavlovic","Angelo Stiller","Nadiem Amiri","Leon Goretzka","Jamal Musiala","Leroy Sané","Florian Wirtz"],
+    atacantes: ["Maximilian Beier","Kai Havertz","Assan Ouédraogo","Jamie Leweling","Deniz Undav","Nick Woltemade"],
+    tecnico: "Julian Nagelsmann"
+},
+      "Curaçao": {
+    goleiros: ["Tyrick Bodak","Trevor Doornbusch","Eloy Room"],
+    zagueiros: ["Riechedly Bazoer","Roshon Van Eijma","Deveron Fonville","Jurien Gaari","Armando Obispo"],
+    laterais: ["Joshua Brenet","Sherel Floranus","Shurandy Sambo"],
+    meias: ["Juninho Bacuna","Leandro Bacuna","Livano Comenencia","Kevin Felida","AR'Jany Martha","Tyrese Noslin","Godfried Roemeratoe"],
+    atacantes: ["Jeremy Antonisse","Tahith Chong","Kenji Gorré","Sontje Hansen","Gervane Kastaneer","Brandley Kuwas","Jurgen Locadia","Jearl Margarith"],
+    tecnico: "Dick Advocaat"
+},
+      "Costa do Marfim": {
+    goleiros: ["Yahia Fofana","Mohamed Koné","Alban Lafont"],
+    zagueiros: ["Emmanuel Agbadou","Ousmane Diomande","Guéla Doué","Odilon Kossounou","Evan Ndicka"],
+    laterais: ["Christopher Opéri","Ghislain Konan","Wilfried Singo"],
+    meias: ["Seko Fofana","Parfait Guiagon","Christ Inao Oulaï","Franck Kessié","Ibrahim Sangaré","Jean Michaël Seri"],
+    atacantes: ["Simon Adingra","Ange-Yoan Bonny","Amad Diallo","Oumar Diakité","Yan Diomande","Evann Guessand","Nicolas Pépé","Bazoumana Touré","Elye Wahi"],
+    tecnico: "Emerse Faé"
+},
+      "Equador": {
+    goleiros: ["Hernán Galíndez","Moisés Ramírez","Gonzalo Valle"],
+    zagueiros: ["Willian Pacho","Piero Hincapié","Joel Ordóñez","Jackson Porozo","Félix Torres"],
+    laterais: ["Pervis Estupiñán","Yaimar Medina","Ángelo Preciado"],
+    meias: ["Moisés Caicedo","Jordy Alcívar","Pedro Vite","Denil Castillo","Alan Franco","Kendry Páez","Nilson Angulo"],
+    atacantes: ["Alan Minda","Gonzalo Plata","John Yeboah","Enner Valencia","Jordy Caicedo","Jeremy Arévalo","Anthony Valencia","Kevin Rodríguez"],
+    tecnico: "Sebastián Beccacece"
+},
+      "Holanda": {
+    goleiros: ["Mark Flekken","Robin Roefs","Bart Verbruggen"],
+    zagueiros: ["Nathan Aké","Virgil van Dijk","Jan Paul van Hecke","Micky van de Ven","Jorrel Hato"],
+    laterais: ["Denzel Dumfries","Jurriën Timber"],
+    meias: ["Ryan Gravenberch","Frenkie de Jong","Teun Koopmeiners","Tijjani Reijnders","Marten de Roon","Guus Til","Quinten Timber","Mats Wieffer"],
+    atacantes: ["Memphis Depay","Brian Brobbey","Cody Gakpo","Justin Kluivert","Noa Lang","Donyell Malen","Crysencio Summerville","Wout Weghorst"],
+    tecnico: "Ronald Koeman"
+},
+      "Japão": {
+    goleiros: ["Zion Suzuki","Keisuke Osako","Tomoki Hayakawa"],
+    zagueiros: ["Hiroki Ito","Junnosuke Suzuki","Ayumu Seko","Shogo Taniguchi","Tsuyoshi Watanabe","Ko Itakura","Takehiro Tomiyasu"],
+    laterais: ["Yukinari Sugawara","Yuto Nagatomo"],
+    meias: ["Daichi Kamada","Ao Tanaka","Kaishu Sano","Wataru Endo","Keito Nakamura","Daizen Maeda","Ritsu Doan","Yuito Suzuki","Junya Ito"],
+    atacantes: ["Ayase Ueda","Koki Ogawa","Kento Shiogai","Keisuke Goto","Takefusa Kubo"],
+    tecnico: "Hajime Moriyasu"
+},
+      "Suécia": {
+    goleiros: ["Viktor Johansson","Kristoffer Nordfeldt","Jacob Widell Zetterström"],
+    zagueiros: ["Hjalmar Ekdal","Isak Hien","Herman Johansson","Gustaf Lagerbielke","Victor Nilsson Lindelöf","Eric Smith","Carl Starfelt"],
+    laterais: ["Gabriel Gudmundsson","Elliot Stroud","Daniel Svensson"],
+    meias: ["Taha Ali","Yasin Ayari","Lucas Bergvall","Alexander Bernhardsson","Jesper Karlström","Ken Sema","Mattias Svanberg","Besfort Zeneli"],
+    atacantes: ["Anthony Elanga","Viktor Gyökeres","Alexander Isak","Gustaf Nilsson","Benjamin Nygren"],
+    tecnico: "Graham Potter"
+},
+      "Tunísia": {
+    goleiros: ["Aymen Dahmen","Sabri Ben Hassen","Abdelmouhib Chamakh"],
+    zagueiros: ["Dylan Bronn","Raed Chikhaoui","Montassar Talbi","Adem Arous","Omar Rekik"],
+    laterais: ["Yan Valéry","Moutaz Neffati","Ali Abdi","Mohamed Ben Hmida"],
+    meias: ["Ellyes Skhiri","Anis Ben Slimane","Rani Khedira","Mortadha Ben Ouanes","Ismaël Gharbi","Mohamed Hadj-Mahmoud","Hannbial"],
+    atacantes: ["Elias Saäd","Khalil Ayari","Elias Achouri","Sebastian Tounekti","Hazem Mastouri","Firas Chawat","Rayan Elloumi"],
+    tecnico: "Sabri Lamouchi"
+},
+      "Bélgica": {
+    goleiros: ["Courtois","Lammens","Mike Penders"],
+    zagueiros: ["Zeno Debast","Koni De Winter","Brandon Mechele","Arthur Theate","Nathan Ngoy"],
+    laterais: ["Timothy Castagne","Maxim De Cuyper","Thomas Meunier","Joaquin Seys"],
+    meias: ["Kevin De Bruyne","Amadou Onana","Nicolas Raskin","Youri Tielemans","Hans Vanaken","Axel Witsel"],
+    atacantes: ["Charles De Ketelaere","Mathias Fernandez-Pardo","Jeremy Doku","Romelu Lukaku","Alexis Saelemaekers","Leandro Trossard","Dodi Lukebakio","Diego Moreira"],
+    tecnico: "Rudi Garcia"
+},
+      "Egito": {
+    goleiros: ["Mohamed El Shenawy","Mostafa Shobeir","El Mahdy Soliman","Mohamed Alaa"],
+    zagueiros: ["Tarek Alaa","Hamdi Fathi","Ramy Rabia","Yasser Ibrahim","Hossam Abdelmaguid","Mohamed Abdelmonem"],
+    laterais: ["Mohamed Hany","Ahmed Fatouh","Karim Hafez"],
+    meias: ["Marwan Attia","Mohannad Lasheen","Nabil Emad Dunga","Mahmoud Saber","Ahmed Sayed Zizo","Mahmoud Trezeguet","Emam Ashour","Mostafa Ziko","Ibrahim Adel","Haitham Hassan","Mohamed Salah"],
+    atacantes: ["Omar Marmoush","Hamza Abdel Karim"],
+    tecnico: "Hossam Hassan"
+},
+      "Irã": {
+    goleiros: ["Alireza Beyranvand","Hosein Hoseini","Payam Niazmand"],
+    zagueiros: ["Shoja Khalilzadeh","Hosein Kanaani","Ali Nemati","Rouzbeh Cheshmi"],
+    laterais: ["Daniyal Eiri","Ehsan Hajisafi","Milad Mohammadi","Saleh Hardani","Ramin Rezaeiyan"],
+    meias: ["Saman Ghodoos","Saeid Ezatollahi","Amir Mohammad Razagah Niya","Mohammad Ghorbani","Mehdi Ghayedi","Ariya Yousefi","Alireza Jahanbakhsh","Mehdi Torabi","Mohammad Mohebbi"],
+    atacantes: ["Mehdi Taremi","Amirhossein Hosseinzadeh","Denis Dargahi","Ali Alipour","Shahriyar Moghanloo"],
+    tecnico: "Amir Ghalenoei"
+},
+      "Nova Zelândia": {
+    goleiros: ["Max Crocombe","Alex Paulsen","Michael Woud"],
+    zagueiros: ["Tyler Bindon","Michael Boxall","Nando Pijnaker","Tommy Smith","Finn Surman"],
+    laterais: ["Liberato Cacace","Francis de Vries","Callan Elliot","Tim Payne"],
+    meias: ["Lachlan Bayliss","Joe Bell","Matt Garbett","Ben Old","Alex Rufer","Sarpreet Singh","Marko Stamenic","Ryan Thomas"],
+    atacantes: ["Kosta Barbarouses","Eli Just","Callum McCowatt","Jesse Randall","Ben Waine","Chris Wood"],
+    tecnico: "Darren Bazeley"
+},
+      "Espanha": {
+    goleiros: ["Unai Simón","David Raya","Joan García"],
+    zagueiros: ["Cubarsí","Laporte","Eric García"],
+    laterais: ["Cucurella","Grimaldo","Pubill","Marcos Llorente","Pedro Porro"],
+    meias: ["Pedri","Fabián Ruiz","Martín Zubimendi","Gavi","Rodri","Álex Baena","Mikel Merino"],
+    atacantes: ["Mikel Oyarzabal","Dani Olmo","Nico Williams","Yeremy Pino","Ferran Torres","Borja Iglesias","Víctor Muñoz","Lamine Yamal"],
+    tecnico: "Luis de la Fuente"
+},
+      "Cabo Verde": {
+    goleiros: ["Josimar Dias","Márcio da Rosa","Carlos Santos"],
+    zagueiros: ["Sidny Cabral","Logan Costa","Roberto Lopes","Kelvin Pires"],
+    laterais: ["Steven Moreira","Wagner Pina","Ianique Tavares","Edilson Borges"],
+    meias: ["Jamiro Monteiro","Deroy Duarte","Kevin Pina","Laros Duarte","Telmo Arcanjo","Yannick Semedo","João Paulo Fernandes"],
+    atacantes: ["Garry Rodrigues","Jovane Cabral","Ryan Mendes","Nuno da Costa","Dailon Livramento","Gilson Benchimol","Willy Semedo","Hélio Varela"],
+    tecnico: "Pedro Brito"
+},
+      "Arábia Saudita": {
+    goleiros: ["Ahmed Al Kassar","Mohammed Al Owais","Nawaf Al Aqidi"],
+    zagueiros: ["Mohammed Abu Al Shamat","Khalid Al Ghannam","Abdulelah Al Amri","Hassan Kadesh","Ali Lajami","Hassan Tambakti","Jehad Thikri"],
+    laterais: ["Saud Abdulhamid","Moteb Al Harbi","Nawaf Boushal","Ali Majrashi"],
+    meias: ["Nasser Al Dawsari","Alaa Al Hajji","Ziyad Al Johani","Musab Al Juwayr","Abdullah Al Khaibari","Mohammed Kanno","Sultan Mandash","Ayman Yahya"],
+    atacantes: ["Feras Al Brikan","Salem Al Dawsari","Abdullah Al Hamdan","Saleh Al Shehri"],
+    tecnico: "Georgios Donis"
+},
+      "Uruguai": {
+    goleiros: ["Sergio Rochet","Fernando Muslera","Santiago Mele"],
+    zagueiros: ["Ronald Araujo","José María Giménez","Santiago Bueno","Sebastián Cáceres"],
+    laterais: ["Guillermo Varela","Mathías Olivera","Joaquín Piquerez","Matías Viña"],
+    meias: ["Manuel Ugarte","Emiliano Martínez","Rodrigo Bentancur","Federico Valverde","Agustín Canobbio","Juan Manuel Sanabria","Giorgian De Arrascaeta","Nicolás de la Cruz","Rodrigo Zalazar","Facundo Pellistri","Maximiliano Araújo","Brian Rodríguez"],
+    atacantes: ["Rodrigo Aguirre","Federico Viñas","Darwin Núñez"],
+    tecnico: "Marcelo Bielsa"
+},
+      "França": {
+    goleiros: ["Mike Maignan","Robin Risser","Brice Samba"],
+    zagueiros: ["Ibrahima Konaté","Jules Koundé","Maxence Lacroix","William Saliba","Dayot Upamecano"],
+    laterais: ["Lucas Digne","Malo Gusto","Lucas Hernandez","Theo Hernandez"],
+    meias: ["N'Golo Kanté","Manu Koné","Adrien Rabiot","Aurélien Tchouaméni","Warren Zaïre-Emery"],
+    atacantes: ["Maghnes Akliouche","Bradley Barcola","Rayan Cherki","Ousmane Dembélé","Désiré Doué","Jean-Philippe Mateta","Kylian Mbappé","Michael Olise","Marcus Thuram"],
+    tecnico: "Didier Deschamps"
+},
+      "Senegal": {
+    goleiros: ["Édouard Mendy","Mory Diaw","Yehvann Diouf"],
+    zagueiros: ["Kalidou Koulibaly","Moussa Niakhaté","Moustapha Mbow","Abdoulaye Seck","El Hadji Malich Diouf","Mamadou Sarr"],
+    laterais: ["Krépin Diatta","Antoine Mendy","Ismail Jakobs","Ilay Camara"],
+    meias: ["Idrissa Gana Gueye","Pape Gueye","Lamine Camara","Habib Diarra","Pathé Ciss","Pape Matar Sarr","Bara Sapoko Ndiaye"],
+    atacantes: ["Sadio Mané","Ismaila Sarr","Iliman Ndiaye","Assane Diao","Ibrahim Mbaye","Nicolas Jackson","Bamba Dieng","Chérif Ndiaye"],
+    tecnico: "Pape Thiaw"
+},
+      "Iraque": {
+    goleiros: ["Jalal Hassan","Ahmed Basil","Fahad Talib"],
+    zagueiros: ["Mirkhas Doski","Ahmed Maknzi","Manaf Younis","Akam Hashim","Zaid Tahsin","Rebin Sulaka","Mustafa Saadoun"],
+    laterais: ["Frans Putros","Hussein Ali"],
+    meias: ["Aimar Sher","Zaid Ismail","Amir Al-Ammari","Kevin Yaqoub","Zidane Iqbal","Ahmed Qasim","Ibrahim Bayesh","Ali Jassim","Yousef Amin","Marco Faraj"],
+    atacantes: ["Ali Al-Hamadi","Aymen Hussein","Mohanad Ali","Ali Youssef"],
+    tecnico: "Graham Arnold"
+},
+      "Noruega": {
+    goleiros: ["Egil Selvik","Orjan Nyland","Sander Tangvik"],
+    zagueiros: ["Kristoffer Ajer","Henrik Falchener","Sondre Langas","Torbjorn Heggem","Leo Ostigard"],
+    laterais: ["Fredrik Bjorkan","Holmgren Pedersen","Julian Ryerson"],
+    meias: ["David Moller","Martin Odegaard","Patrick Berg","Kristian Thorstvedt","Thelo Aasgaard","Fredrik Aursnes","Sander Berge","Morten Thorsby"],
+    atacantes: ["Strand Larsen","Oscar Bobb","Erling Haaland","Andreas Schjelderup","Jens Petter Hauge","Antonio Nusa","Alexander Sorloth"],
+    tecnico: "Ståle Solbakken"
+},
+      "Argentina": {
+    goleiros: ["Emiliano Martínez","Gerónimo Rulli","Juan Musso"],
+    zagueiros: ["Cuti Romero","Otamendi","Lisandro Martínez","Leonardo Balerdi","Facundo Medina"],
+    laterais: ["Nahuel Molina","Gonzalo Montiel","Nicolás Tagliafico"],
+    meias: ["De Paul","Enzo Fernández","Paredes","Mac Allister","Valentín Barco","Lo Celso","Exequiel Palacios","Thiago Almada","Nico Paz"],
+    atacantes: ["Lionel Messi","Nico González","Giuliano Simeone","Flaco Lopez","Julián Álvarez","Lautaro Martínez"],
+    tecnico: "Lionel Scaloni"
+},
+      "Argélia": {
+    goleiros: ["Luca Zidane","Oussama Benbot","Melvin Mastil","Abdelatif Ramdane"],
+    zagueiros: ["Aissa Mandi","Ramy Bensebaini","Zineddine Belaid","Mohamed Amine Tougai"],
+    laterais: ["Rafik Belghali","Samir Chergui","Rayan Ait-Nouri","Jaouen Hadjam","Achref Abada"],
+    meias: ["Nabil Bentaleb","Hicham Boudaqui","Houssem Aouar","Farès Chaibi","Ibrahim Maza","Yacine Titraoui","Ramiz Zerrouki"],
+    atacantes: ["Mohamed Amine Amoura","Nadhir Benbouali","Adil Boulbina","Farès Ghedjemis","Amine Gouri","Anis Hadj Moussa","Riyad Mahrez"],
+    tecnico: "Vladimir Petkovic"
+},
+      "Áustria": {
+    goleiros: ["Alexander Schlager","Florian Wiegele","Patrick Pentz"],
+    zagueiros: ["David Affengruber","Kevin Danso","Philipp Lienhart","Michael Svoboda","David Alaba"],
+    laterais: ["Stefan Posch","Phillipp Mwene","Alexander Prass","Marco Friedl"],
+    meias: ["Xaver Schlager","Nicolas Seiwald","Marcel Sabitzer","Florian Grillitsch","Carney Chukwuemeka","Romano Schmid","Christoph Baumgartner","Konrad Laimer","Patrick Wimmer","Paul Wanner","Alessandro Schopf"],
+    atacantes: ["Marko Arnautović","Michael Gregoritsch","Saša Kalajdžić"],
+    tecnico: "Ralf Rangnick"
+},
+      "Jordânia": {
+    goleiros: ["Yazeed Abu Laila","Abdullah Al-Fakhouri","Nour Bani Attiah"],
+    zagueiros: ["Abdallah Nasib","Saed Al-Rosan","Yazan Al-Arab","Mohammad Abualnadi","Husam Abu Dahab","Anas Badawi","Mohannad Abu Taha"],
+    laterais: ["Saleem Obaid","Ihsan Haddad","Mohammad Abu Hashish"],
+    meias: ["Nour Al-Rawabdeh","Nizar Al-Rashdan","Ibrahim Sadeh","Rajaei Ayed","Amer Jamous","Mohammad Al-Dawoud"],
+    atacantes: ["Mahmoud Al-Mardi","Musa Al-Taamari","Mohammad Abu Zrayq","Ali Al-Azaizeh","Odeh Fakhouri","Ibrahim Sabra","Ali Olwan"],
+    tecnico: "Jamal Sellami"
+},
+      "Portugal": {
+    goleiros: ["Diogo Costa","José Sá","Rui Silva","Ricardo Velho"],
+    zagueiros: ["Gonçalo Inácio","Renato Veiga","Rúben Dias","Tomás Araújo"],
+    laterais: ["Diogo Dalot","Matheus Nunes","Nélson Semedo","João Cancelo","Nuno Mendes"],
+    meias: ["Rúben Neves","Samuel Costa","João Neves","Vitinha","Bruno Fernandes","Bernardo Silva"],
+    atacantes: ["João Félix","Francisco Trincão","Francisco Conceição","Pedro Neto","Rafael Leão","Gonçalo Guedes","Gonçalo Ramos","Cristiano Ronaldo"],
+    tecnico: "Roberto Martínez"
+},
+      "República Democrática do Congo": {
+    goleiros: ["Timothy Fayulu","Lionel Mpasi","Matthieu Epolo"],
+    zagueiros: ["Gédéon Kalulu","Steve Kapuadi","Aaron Tshibola","Axel Tuanzebe","Chancel Mbemba","Dylan Batubinsika"],
+    laterais: ["Aaron Wan-Bissaka","Joris Kayembe","Arthur Masuaku"],
+    meias: ["Noah Sadiki","Samuel Moutoussamy","Edo Kayembe","Ngal'ayel Mukau","Charles Pickel","Nathanael Mbuku","Brian Cipenga","Theo Bongonda","Gael Kakuta"],
+    atacantes: ["Meschack Elia","Fiston Mayele","Cédric Bakambu","Simon Banza","Yoane Wissa"],
+    tecnico: "Sébastien Desabre"
+},
+
+      "Uzbequistão": {
+    goleiros: ["Otkir Yusupov","Abduvohid Nematov","Botirali Ergashev"],
+    zagueiros: ["Abdukodir Husanov","Rustam Ashurmatov","Umar Eshmurodov","Behruz Karimov"],
+    laterais: ["Hojiakbar Alijonov","Farruh Sayfiyev","Sherzod Nasrullayev","Abdulla Abdullayev","Avazbek Olmasaliyev","Jahongir Orozov"],
+    meias: ["Akmal Mozgovoy","Otabek Shukurov","Jamshid Iskanderov","Odil Hamrobekov","Jaloliddin Masharipov","Oston O'runov","Dostonbek Hamdamov","Aziz G'aniyev","Abbosbek Fayzullayev","Sherzod Esanov"],
+    atacantes: ["Eldor Shomurodov","Igor Sergeyev","Azizbek Omonov"],
+    tecnico: "Fabio Canavarro"
+},
+      "Colômbia": {
+    goleiros: ["Camilo Vargas","Alvaro Montero","David Ospina"],
+    zagueiros: ["Davinson Sánchez","Jhon Lucumí","Yerry Mina","Willer Ditta"],
+    laterais: ["Daniel Muñoz","Santiago Arias","Johan Mojica","Deiver Machado"],
+    meias: ["Richard Ríos","Jefferson Lerma","Kevin Castaño","Gustavo Puerta","Jhon Arias","Jorge Carrascal","Juan Portilla","Juan Quintero","James Rodríguez","Jaminton Campaz"],
+    atacantes: ["Cucho Hernández","Luis Díaz","Luis Suárez","Andrés Gómez","Jhon Córdoba"],
+    tecnico: "Néstor Lorenzo"
+},
+      "Inglaterra": {
+    goleiros: ["Jordan Pickford","Dean Henderson","James Trafford"],
+    zagueiros: ["Ezri Konsa","Jarell Quansah","John Stones","Marc Guehi","Dan Burn"],
+    laterais: ["Reece James","Djed Spence","Tino Livramento"],
+    meias: ["Declan Rice","Elliot Anderson","Kobbie Mainoo","Jordan Henderson","Morgan Rogers","Jude Bellingham","Eberechi Eze"],
+    atacantes: ["Harry Kane","Ivan Toney","Ollie Watkins","Bukayo Saka","Marcus Rashford","Anthony Gordon","Noni Madueke"],
+    tecnico: "Thomas Tuchel"
+},
+      "Croácia": {
+    goleiros: ["Dominik Livakovic","Dominik Kotarski","Ivor Pandur"],
+    zagueiros: ["Josko Gvardiol","Duje Caleta-Car","Josip Sutalo","Marin Pongracic","Martin Erlic","Luka Vuskovic"],
+    laterais: ["Josip Stanisic"],
+    meias: ["Luka Modric","Mateo Kovacic","Mario Pasalic","Nikola Vlasic","Luka Sucic","Martin Baturina","Kristijan Jakic","Petar Sucic","Nikola Moro","Toni Fruk"],
+    atacantes: ["Ivan Perisic","Andrej Kramaric","Ante Budimir","Marco Pasalic","Peter Musa","Igor Matanovic"],
+    tecnico: "Zlatko Dalić"
+},
+      "Gana": {
+    goleiros: ["Benjamin Asare","Lawrence Ati-Zigi","Joseph Anang"],
+    zagueiros: ["Abdul Mumin","Jerome Opoku","Jonas Adjetey","Kojo Oppong Peprah","Derrick Luckassen"],
+    laterais: ["Baba Abdul Rahman","Gideoh Mensah","Marvin Senaya","Alidu Seidu"],
+    meias: ["Elisha Owusu","Thomas Partey","Kwasi Sibo","Augustine Boakye","Caleb Yirenkyi","Abdul Fatawu Issahaku"],
+    atacantes: ["Christopher Bonsu Baah","Ernest Nuamah","Antoine Semenyo","Brandon Thomas-Asante","Kamal Deen Sulemana","Prince Kwabena Adu","Iñaki Williams","Jordan Ayew"],
+    tecnico: "Carlos Queiroz"
+},
+      "Panamá": {
+    goleiros: ["Orlando Mosquera","Luis Mejía","César Samudio"],
+    zagueiros: ["Fidel Escobar","Andrés Andrade","Edgardo Fariña","José Córdoba","Jiovany Ramos","Roderick Miller"],
+    laterais: ["César Blackman","Jorge Gutiérrez","Amir Murillo","Eric David"],
+    meias: ["Aníbal Godoy","Adalberto Carrasquilla","Carlos Harvey","Cristian Martínez","José Luis Rodríguez","César Yanis","Yoel Bárcenas","Alberto Quintero","Azarías Londoño"],
+    atacantes: ["Ismael Díaz","Cecilio Waterman","José Fajardo","Tomás Rodríguez"],
+    tecnico: "Thomas Christiansen"
+}
+    };
+
+    // NOVA FUNÇÃO gerarHTML: combina zagueiros e laterais em DEFENSORES
+    function gerarHTML(nome) { 
+        let e = elencos[nome]; 
+        if (!e) return "<p>Elenco não disponível</p>"; 
+        const defensores = [...(e.zagueiros || []), ...(e.laterais || [])];
+        return `
+            <div class="barrinha">🧤 GOLEIROS</div>
+            <div class="nomes">${botoesComFotos(e.goleiros)}</div>
+            <div class="barrinha">🛡️ DEFENSORES</div>
+            <div class="nomes">${botoesComFotos(defensores)}</div>
+            <div class="barrinha">⚙️ MEIO-CAMPISTAS</div>
+            <div class="nomes">${botoesComFotos(e.meias)}</div>
+            <div class="barrinha">⚽ ATACANTES</div>
+            <div class="nomes">${botoesComFotos(e.atacantes)}</div>
+            <div class="barrinha">👔 TÉCNICO</div>
+            <div class="nomes">${e.tecnico}</div>
+        `; 
+    }
+
+    const bandeiras = {
+        "México":"🇲🇽","África do Sul":"🇿🇦","Coreia do Sul":"🇰🇷","República Tcheca":"🇨🇿",
+        "Canadá":"🇨🇦","Bósnia e Herzegovina":"🇧🇦","Catar":"🇶🇦","Suíça":"🇨🇭",
+        "Brasil":"🇧🇷","Marrocos":"🇲🇦","Haiti":"🇭🇹","Escócia":"🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+        "Estados Unidos":"🇺🇸","Paraguai":"🇵🇾","Austrália":"🇦🇺","Turquia":"🇹🇷",
+        "Alemanha":"🇩🇪","Curaçao":"🇨🇼","Costa do Marfim":"🇨🇮","Equador":"🇪🇨",
+        "Holanda":"🇳🇱","Japão":"🇯🇵","Suécia":"🇸🇪","Tunísia":"🇹🇳",
+        "Bélgica":"🇧🇪","Egito":"🇪🇬","Irã":"🇮🇷","Nova Zelândia":"🇳🇿",
+        "Espanha":"🇪🇸","Cabo Verde":"🇨🇻","Arábia Saudita":"🇸🇦","Uruguai":"🇺🇾",
+        "França":"🇫🇷","Senegal":"🇸🇳","Iraque":"🇮🇶","Noruega":"🇳🇴",
+        "Argentina":"🇦🇷","Argélia":"🇩🇿","Áustria":"🇦🇹","Jordânia":"🇯🇴",
+        "Portugal":"🇵🇹","República Democrática do Congo":"🇨🇩","Uzbequistão":"🇺🇿","Colômbia":"🇨🇴",
+        "Inglaterra":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","Croácia":"🇭🇷","Gana":"🇬🇭","Panamá":"🇵🇦"
+    };
+    
+    const lista48 = Object.keys(elencos).map(n => ({nome:n, bandeira: bandeiras[n] || "🌍"}));
+    
+    function renderizarSelecoes() { 
+        const grid = document.getElementById('grid-48'); 
+        grid.innerHTML = ''; 
+        lista48.forEach(s => { 
+            const div = document.createElement('div'); 
+            div.className = 'selecao-item'; 
+            div.innerHTML = `<span class="flag">${s.bandeira}</span><span class="nome-s">${s.nome}</span>`; 
+            div.onclick = () => abrirElenco(s.nome); 
+            grid.appendChild(div); 
+        }); 
+    }
+    
+    function abrirElenco(nome) { 
+        document.getElementById('m-titulo').innerHTML = `${bandeiras[nome] || "🌍"} ${nome} • 26 CONVOCADOS OFICIAIS`; 
+        document.getElementById('m-corpo').innerHTML = gerarHTML(nome); 
+        document.getElementById('m-elenco').style.display = 'flex'; 
+    }
+    
+    // ===================== QUIZ COM 30 PERGUNTAS =====================
+    const perguntasQuiz = [
+        { pergunta: "Qual seleção tem mais títulos de Copa do Mundo?", opcoes: ["Alemanha", "Itália", "Brasil", "Argentina"], correta: 2 },
+        { pergunta: "Quem foi o campeão da Copa do Mundo de 2002?", opcoes: ["Alemanha", "Brasil", "França", "Itália"], correta: 1 },
+        { pergunta: "Qual país ganhou a primeira Copa do Mundo em 1930?", opcoes: ["Brasil", "Uruguai", "Argentina", "Itália"], correta: 1 },
+        { pergunta: "Qual jogador tem mais gols em Copas do Mundo?", opcoes: ["Ronaldo", "Messi", "Miroslav Klose", "Pelé"], correta: 2 },
+        { pergunta: "Em que ano a Copa do Mundo foi realizada no Brasil?", opcoes: ["2010", "2014", "2018", "2022"], correta: 1 },
+        { pergunta: "Qual seleção é conhecida como 'La Furia Roja'?", opcoes: ["Argentina", "Espanha", "Holanda", "Portugal"], correta: 1 },
+        { pergunta: "Qual foi o placar da final da Copa de 2014?", opcoes: ["1x0 Alemanha", "2x1 Alemanha", "3x0 Alemanha", "1x1 (penaltis)"], correta: 0 },
+        { pergunta: "Quem é o maior artilheiro da história da Seleção Brasileira?", opcoes: ["Pelé", "Neymar", "Ronaldo", "Romário"], correta: 1 },
+        { pergunta: "Qual país sediará a Copa de 2026 junto com EUA e Canadá?", opcoes: ["México", "Brasil", "Argentina", "Japão"], correta: 0 },
+        { pergunta: "Qual jogador fez o gol 'de mão' na Copa de 1986?", opcoes: ["Maradona", "Pelé", "Zidane", "Ronaldo"], correta: 0 },
+        { pergunta: "Quantos times participam da Copa do Mundo 2026?", opcoes: ["32", "48", "40", "36"], correta: 1 },
+        { pergunta: "Qual seleção venceu a Copa de 2018?", opcoes: ["França", "Croácia", "Bélgica", "Inglaterra"], correta: 0 },
+        { pergunta: "Quem é o jogador com mais partidas em Copas?", opcoes: ["Messi", "Maradona", "Lothar Matthäus", "Cafu"], correta: 2 },
+        { pergunta: "Qual foi o primeiro país europeu a sediar uma Copa?", opcoes: ["França", "Itália", "Suíça", "Alemanha"], correta: 1 },
+        { pergunta: "Quem foi o artilheiro da Copa de 2014?", opcoes: ["Messi", "Neymar", "James Rodríguez", "Thomas Müller"], correta: 2 },
+        { pergunta: "Qual seleção é conhecida como 'A Canarinho'?", opcoes: ["Argentina", "Brasil", "Uruguai", "Colômbia"], correta: 1 },
+        { pergunta: "Em que ano a Copa teve sua primeira edição?", opcoes: ["1928", "1930", "1934", "1938"], correta: 1 },
+        { pergunta: "Qual jogador conseguiu a grande façanha de conquistar 3 títulos de Copa?", opcoes: ["Pelé", "Maradona", "Messi", "Ronaldo"], correta: 0 },
+        { pergunta: "Qual seleção é a atual campeã (2022)?", opcoes: ["França", "Argentina", "Croácia", "Marrocos"], correta: 1 },
+        { pergunta: "Qual foi o placar da final da Copa de 1998?", opcoes: ["2x0 França", "3x0 França", "2x1 França", "1x0 França"], correta: 1 },
+        { pergunta: "Quem é o maior artilheiro da história da Copa?", opcoes: ["Ronaldo", "Miroslav Klose", "Messi", "Pelé"], correta: 1 },
+        { pergunta: "Qual seleção ficou conhecida como 'Laranja Mecânica'?", opcoes: ["Holanda", "Bélgica", "Espanha", "Alemanha"], correta: 0 },
+        { pergunta: "Em que ano a Copa não foi realizada por causa da guerra?", opcoes: ["1942", "1946", "1942 e 1946", "1940"], correta: 2 },
+        { pergunta: "Qual jogador é conhecido como 'Rei'?", opcoes: ["Pelé", "Maradona", "Zidane", "Cruyff"], correta: 0 },
+        { pergunta: "Qual seleção venceu a Copa de 1958?", opcoes: ["Suécia", "Brasil", "França", "Alemanha"], correta: 1 },
+        { pergunta: "Qual foi o primeiro país a sediar duas Copas?", opcoes: ["México", "Itália", "França", "Alemanha"], correta: 0 },
+        { pergunta: "Qual jogador tem o recorde de gols em uma única Copa?", opcoes: ["Just Fontaine", "Pelé", "Messi", "Ronaldo"], correta: 0 },
+        { pergunta: "Qual seleção é a maior campeã da história?", opcoes: ["Alemanha", "Itália", "Brasil", "Argentina"], correta: 2 },
+        { pergunta: "Qual foi a primeira seleção africana a chegar às semifinais?", opcoes: ["Marrocos", "Senegal", "Camarões", "Gana"], correta: 0 }
+    ];
+    
+    let quizAtual = 0, pontuacao = 0, respondido = false, totalPerguntas = perguntasQuiz.length;
+    let ajudasRestantes = 2;
+    let pulosRestantes = 3;
+    let gameOver = false;
+    
+    function mostrarFeedback(mensagem, tipo) {
+        const feedback = document.createElement('div');
+        feedback.className = `feedback-message ${tipo}`;
+        feedback.innerHTML = tipo === 'correct' ? `🎉 ${mensagem} 🎉` : `❌ ${mensagem} ❌`;
+        document.body.appendChild(feedback);
+        setTimeout(() => { if (feedback) feedback.remove(); }, 1000);
+    }
+    
+    function mostrarAviso(mensagem) {
+        const aviso = document.createElement('div');
+        aviso.className = 'warning-message';
+        aviso.innerHTML = `⚠️ ${mensagem} ⚠️`;
+        const quizContainer = document.getElementById('quiz-container');
+        if (quizContainer) {
+            quizContainer.insertBefore(aviso, quizContainer.firstChild);
+            setTimeout(() => { if (aviso) aviso.remove(); }, 2000);
+        }
+    }
+    
+    function iniciarQuiz() { quizAtual = 0; pontuacao = 0; respondido = false; ajudasRestantes = 2; pulosRestantes = 3; gameOver = false; carregarPergunta(); }
+    
+    function carregarPergunta() {
+        if (gameOver) return;
+        const pergunta = perguntasQuiz[quizAtual];
+        let optionsHtml = '';
+        pergunta.opcoes.forEach((opcao, idx) => { optionsHtml += `<div class="quiz-option" onclick="responder(${idx})">${opcao}</div>`; });
+        const ajudaBtnClass = ajudasRestantes > 0 ? '' : 'disabled';
+        const skipBtnClass = pulosRestantes > 0 ? '' : 'disabled';
+        
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="quiz-header"><h2>🧠 QUIZ DA COPA 2026</h2></div>
+            <div class="quiz-stats">
+                <span>📊 Pergunta ${quizAtual+1}/${totalPerguntas}</span>
+                <span>🏆 Pontuação: ${pontuacao}</span>
+                <span>💡 Ajudas: ${ajudasRestantes}/2</span>
+                <span>⏭️ Pulos: ${pulosRestantes}/3</span>
+            </div>
+            <div class="quiz-question">❓ ${pergunta.pergunta}</div>
+            <div class="quiz-options" id="quiz-options">${optionsHtml}</div>
+            <div class="quiz-buttons">
+                <button class="quiz-skip ${skipBtnClass}" onclick="pularPergunta()" ${pulosRestantes <= 0 ? 'disabled' : ''}>⏭️ Pular (${pulosRestantes})</button>
+                <button class="quiz-help ${ajudaBtnClass}" onclick="usarAjuda()" ${ajudasRestantes <= 0 ? 'disabled' : ''}>🤖 Chat GPT (${ajudasRestantes})</button>
+            </div>
+            <div id="help-area"></div>
+        `;
+        respondido = false;
+    }
+    
+    function responder(idx) {
+        if (respondido || gameOver) return;
+        respondido = true;
+        const pergunta = perguntasQuiz[quizAtual];
+        const options = document.querySelectorAll('.quiz-option');
+        
+        if (idx === pergunta.correta) { 
+            options[idx].classList.add('correct'); 
+            pontuacao++; 
+            mostrarFeedback("ACERTOU!", "correct");
+            atualizarStats();
+            setTimeout(() => { 
+                if (quizAtual + 1 < totalPerguntas && !gameOver) { 
+                    quizAtual++; 
+                    carregarPergunta(); 
+                } else if (quizAtual + 1 === totalPerguntas && !gameOver) { 
+                    finalizarQuiz(true); 
+                } 
+            }, 1000);
+        } else { 
+            options[idx].classList.add('wrong'); 
+            options[pergunta.correta].classList.add('correct');
+            gameOver = true;
+            mostrarFeedback("ERROU! GAME OVER!", "wrong");
+            setTimeout(() => {
+                document.getElementById('quiz-container').innerHTML += `
+                    <div class="gameover-message">
+                        ❌ <strong>GAME OVER!</strong> ❌<br>
+                        Você errou a pergunta! A resposta correta era: "${pergunta.opcoes[pergunta.correta]}"<br>
+                        Você acertou ${pontuacao} de ${totalPerguntas} perguntas.
+                        <br><br>
+                        <button class="reset-quiz" onclick="resetarQuiz()">🔄 JOGAR NOVAMENTE</button>
+                    </div>
+                `;
+                document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.add('disabled'));
+            }, 500);
+        }
+    }
+    
+    function atualizarStats() {
+        const statsDiv = document.querySelector('.quiz-stats');
+        if (statsDiv) statsDiv.innerHTML = `<span>📊 Pergunta ${quizAtual+1}/${totalPerguntas}</span><span>🏆 Pontuação: ${pontuacao}</span><span>💡 Ajudas: ${ajudasRestantes}/2</span><span>⏭️ Pulos: ${pulosRestantes}/3</span>`;
+    }
+    
+    function pularPergunta() {
+        if (respondido || gameOver) return;
+        if (pulosRestantes <= 0) {
+            mostrarAviso("Você não tem mais pulos!");
+            return;
+        }
+        pulosRestantes--;
+        if (quizAtual + 1 < totalPerguntas) {
+            quizAtual++;
+            carregarPergunta();
+        } else {
+            finalizarQuiz(true);
+        }
+    }
+    
+    function usarAjuda() {
+        if (ajudasRestantes <= 0 || respondido || gameOver) {
+            if (ajudasRestantes <= 0) mostrarAviso("Você não tem mais ajudas do Chat GPT!");
+            return;
+        }
+        ajudasRestantes--;
+        const pergunta = perguntasQuiz[quizAtual];
+        const respostaCorreta = pergunta.opcoes[pergunta.correta];
+        document.getElementById('help-area').innerHTML = `
+            <div class="help-message">
+                🤖 <strong>CHAT GPT DIZ:</strong><br>
+                A resposta correta para esta pergunta é: <strong>"${respostaCorreta}"</strong><br>
+                Clique nela para continuar!
+            </div>
+        `;
+        atualizarStats();
+        if (ajudasRestantes <= 0) {
+            const helpBtn = document.querySelector('.quiz-help');
+            if (helpBtn) { helpBtn.classList.add('disabled'); helpBtn.disabled = true; helpBtn.innerHTML = '🤖 Sem ajudas'; }
+            mostrarAviso("Você não tem mais ajudas do Chat GPT!");
+        }
+    }
+    
+    function finalizarQuiz(venceu) {
+        if (!venceu && gameOver) return;
+        gameOver = true;
+        // CONFETES
+        for (let i = 0; i < 100; i++) {
+            const confete = document.createElement('div');
+            confete.innerHTML = ['🎉', '🏆', '⚽', '🎊', '🥳'][Math.floor(Math.random() * 5)];
+            confete.style.position = 'fixed';
+            confete.style.left = Math.random() * 100 + '%';
+            confete.style.top = '-20px';
+            confete.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            confete.style.zIndex = '9999';
+            confete.style.pointerEvents = 'none';
+            confete.style.animation = `fall ${Math.random() * 2 + 2}s linear forwards`;
+            document.body.appendChild(confete);
+            setTimeout(() => confete.remove(), 4000);
+        }
+        
+        const mensagem = pontuacao === totalPerguntas ? "🏆 PARABÉNS! VOCÊ É UM CRACK! 🏆" : pontuacao >= 25 ? "🎉 INCRÍVEL! QUASE HEXA! 🎉" : pontuacao >= 20 ? "👍 MUITO BOM! SABE MUITO!" : pontuacao >= 15 ? "📚 BOM! PODE MELHORAR!" : "📖 ESTUDE MAIS SOBRE A COPA!";
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="quiz-result">
+                <div style="font-size:3rem;">${pontuacao === totalPerguntas ? "🏆" : "⚽"}</div>
+                <h2>VOCÊ ACERTOU ${pontuacao} DE ${totalPerguntas}</h2>
+                <p>${mensagem}</p>
+                <button class="reset-quiz" onclick="resetarQuiz()">🔄 JOGAR NOVAMENTE</button>
+            </div>
+        `;
+    }
+    
+    function resetarQuiz() { iniciarQuiz(); }
+    
+    function entrar() { 
+        iniciarMusica();
+        document.getElementById('splash-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('splash-screen').style.display = 'none';
+            document.getElementById('dashboard').style.opacity = '1';
+            iniciarConteudo();
+        }, 800);
+    }
+    
+    let conteudoIniciado = false;
+    function iniciarConteudo() {
+        if(conteudoIniciado) return;
+        conteudoIniciado = true;
+        renderizarSelecoes();
+        art('c');
+        setInterval(atualizarContador, 1000);
+        atualizarContador();
+    }
+    
+    function tab(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-'+id).style.display = 'flex';
+        document.getElementById('btn-'+id).classList.add('active');
+        if (id === 'c') iniciarQuiz();
+    }
+    
+    function atualizarContador() {
+        const copa2026 = new Date(2026, 5, 11, 0, 0, 0);
+        const diff = copa2026 - new Date();
+        if(diff <= 0) { document.getElementById('countdown-timer').innerHTML = `<div class="countdown-box"><div class="countdown-number">🏆</div><div class="countdown-label">COPA COMEÇOU!</div></div>`; return; }
+        document.getElementById('dias').innerHTML = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById('horas').innerHTML = Math.floor((diff % 86400000) / 3600000).toString().padStart(2, '0');
+        document.getElementById('minutos').innerHTML = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+        document.getElementById('segundos').innerHTML = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+    }
+    
+    const dC = [{p:1, n:"🇩🇪 Klose", g:16}, {p:2, n:"🇧🇷 Ronaldo", g:15}, {p:3, n:"🇩🇪 G.Müller", g:14}, {p:4, n:"🇦🇷 Messi", g:13}, {p:5, n:"🇫🇷 Fontaine", g:13}, {p:6, n:"🇧🇷 Pelé", g:12}, {p:7, n:"🇫🇷 Mbappé", g:12}, {p:8, n:"🇭🇺 Kocsis", g:11}, {p:9, n:"🇩🇪 Klinsmann", g:11}, {p:10, n:"🇩🇪 Rahn", g:10}];
+    const dS = [{p:1, n:"🇵🇹 C.Ronaldo", g:130}, {p:2, n:"🇮🇷 Daei", g:108}, {p:3, n:"🇦🇷 Messi", g:106}, {p:4, n:"🇮🇳 Chhetri", g:94}, {p:5, n:"🇲🇾 Dahari", g:89}, {p:6, n:"🇧🇪 Lukaku", g:85}, {p:7, n:"🇭🇺 Puskás", g:84}, {p:8, n:"🇵🇱 Lewandowski", g:82}, {p:9, n:"🇦🇪 Mabkhout", g:81}, {p:10, n:"🇧🇷 Neymar", g:79}];
+    function art(t) { const corpo = document.getElementById('lista-art'); corpo.innerHTML = ""; const lista = (t === 'c') ? dC : dS; document.getElementById('bC').className = (t==='c') ? 'active' : ''; document.getElementById('bS').className = (t==='s') ? 'active' : ''; lista.forEach(i => { corpo.innerHTML += `<tr><td style="text-align:center">${i.p}º</td><td style="text-align:center">${i.n}</td><td style="text-align:center"><b>${i.g}</b></td>`; }); }
+    
+    window.onload = () => { 
+        renderizarSelecoes(); 
+        setTimeout(() => { tab('t'); }, 100);
+    };
+</script>
+</body>
+</html>
